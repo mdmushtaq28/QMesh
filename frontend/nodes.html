@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node Swarm — QuMesh IoT Mesh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/css/qumesh.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div id="sidebar-container"></div>
+
+        <main class="main-content">
+            <div class="page-container">
+                <div id="header-container"></div>
+
+                <!-- Top Stats Bar -->
+                <div class="stat-grid mb-24">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Registered Nodes</div>
+                        <div class="stat-value text-gradient" id="cnt-total">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Online Nodes</div>
+                        <div class="stat-value" style="color:var(--color-success);" id="cnt-online">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Connecting Nodes</div>
+                        <div class="stat-value" style="color:var(--color-warning);" id="cnt-connecting">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Offline Nodes</div>
+                        <div class="stat-value text-muted" id="cnt-offline">0</div>
+                    </div>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="page-header" style="border:none; padding:0; margin-bottom:16px;">
+                    <div class="card-title">🌐 Registered IoT Nodes & Devices</div>
+                    <button class="btn btn-primary" onclick="openAddModal()">＋ Add Device Node</button>
+                </div>
+
+                <!-- Node Cards Grid -->
+                <div id="nodes-card-grid" class="node-grid">
+                    <div class="state-loading" style="grid-column: 1/-1;">
+                        <div class="state-desc">Loading node swarm registry...</div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Device Modal -->
+    <div class="modal-overlay" id="modal-add-device">
+        <div class="modal">
+            <div class="modal-title text-gradient">Add IoT Device Node</div>
+            <div class="modal-subtitle">Register a new ESP32 or client node in the QuMesh registry</div>
+
+            <div class="form-group">
+                <label class="form-label">Node Name</label>
+                <input type="text" id="f-name" class="form-input" placeholder="e.g. ESP32-SENSOR-01">
+                <div class="form-error" id="err-name"></div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label">IPv4 Address</label>
+                    <input type="text" id="f-ip" class="form-input" placeholder="192.168.1.100">
+                    <div class="form-error" id="err-ip"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Port</label>
+                    <input type="number" id="f-port" class="form-input" value="9999">
+                    <div class="form-error" id="err-port"></div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label">Device Type</label>
+                    <select id="f-type" class="form-select">
+                        <option value="ESP32">ESP32 Microcontroller</option>
+                        <option value="RaspberryPi">Raspberry Pi Gateway</option>
+                        <option value="Simulator">Python Simulator Client</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <select id="f-role" class="form-select">
+                        <option value="Client">Client Node</option>
+                        <option value="Repeater">Mesh Repeater</option>
+                        <option value="Gateway">Border Gateway</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-ghost" onclick="closeAddModal()">Cancel</button>
+                <button class="btn btn-primary" id="btn-submit-device" onclick="submitAddDevice()">Add Device</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Remove Confirmation Modal -->
+    <div class="modal-overlay" id="modal-confirm-remove">
+        <div class="modal">
+            <div class="modal-title">Remove Device Node</div>
+            <div class="modal-subtitle" id="confirm-remove-msg">Are you sure you want to remove this node?</div>
+            <div class="form-actions">
+                <button class="btn btn-ghost" onclick="closeConfirmModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="executeRemoveDevice()">Remove Node</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Node Detail Modal -->
+    <div class="modal-overlay" id="modal-node-detail">
+        <div class="modal" style="max-width: 540px;">
+            <div class="modal-title text-gradient" id="detail-node-title">Device Telemetry</div>
+            <div class="modal-subtitle" id="detail-node-sub">Detailed operational and security parameters</div>
+
+            <div id="detail-node-content">
+                <!-- Injected by nodes.js -->
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-ghost" onclick="closeDetailModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/frontend/js/api.js"></script>
+    <script src="/frontend/js/nav.js"></script>
+    <script src="/frontend/js/nodes.js"></script>
+</body>
+</html>

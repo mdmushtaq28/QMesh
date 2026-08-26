@@ -1,0 +1,26 @@
+{
+  "devices": [
+    {
+      "id": "nsv-1786370279819",
+      "name": "node 1",
+      "ip": "10.83.59.192",
+      "port": 9999,
+      "type": "ESP32",
+      "role": "Client",
+      "pq_algorithm": "ML-KEM-768",
+      "signature_algorithm": "ML-DSA-44",
+      "registered_at": "2026-08-10T19:27:59"
+    },
+    {
+      "id": "nsv-1786370298202",
+      "name": "node 2",
+      "ip": "10.83.59.192",
+      "port": 9999,
+      "type": "ESP32",
+      "role": "Client",
+      "pq_algorithm": "ML-KEM-768",
+      "signature_algorithm": "ML-DSA-44",
+      "registered_at": "2026-08-10T19:28:18"
+    }
+  ]
+}

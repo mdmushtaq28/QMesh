@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication Lab — QuMesh</title>
+    <meta name="description" content="QuMesh end-to-end communication lab: compare Present Technology vs QuMesh fault-tolerant transmission with live noise simulation, ACKs, retransmissions, and message integrity verification.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/css/qumesh.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div id="sidebar-container"></div>
+
+        <main class="main-content">
+            <div class="page-container">
+                <div id="header-container"></div>
+
+                <!-- ────────────────────────────────────────── -->
+                <!-- GLOBAL CONTROLS BAR                       -->
+                <!-- ────────────────────────────────────────── -->
+                <div class="card mb-16" style="padding: 14px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                    <div style="display:flex; align-items:center; gap:16px;">
+                        <div id="channel-status-bar">
+                            <span class="badge badge-neutral">NO CHANNEL</span>
+                        </div>
+                        <div style="font-size:11px; color:var(--text-muted);">[SIMULATION] — Network conditions are simulated</div>
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button id="btn-demo-mode" class="btn btn-ghost btn-sm">▶ DEMO MODE</button>
+                        <button id="btn-new-transmission" class="btn btn-ghost btn-sm">↻ NEW TRANSMISSION</button>
+                        <button id="btn-reset-channel" class="btn btn-ghost btn-sm" style="color:var(--color-danger);">⊗ RESET CHANNEL</button>
+                        <button id="btn-apply" class="btn btn-primary btn-sm" disabled>⚙ APPLY</button>
+                        <button id="btn-send" class="btn btn-primary btn-sm" disabled style="opacity:0.4; background: linear-gradient(135deg, #22c55e, #16a34a);">SEND →</button>
+                    </div>
+                </div>
+
+                <!-- ────────────────────────────────────────── -->
+                <!-- STEP WIZARD PROGRESS                       -->
+                <!-- ────────────────────────────────────────── -->
+                <div class="comm-steps mb-16">
+                    <div class="comm-step active" data-step="1">
+                        <div class="comm-step-num">1</div>
+                        <div class="comm-step-label">START CHANNEL</div>
+                    </div>
+                    <div class="comm-step-divider"></div>
+                    <div class="comm-step" data-step="2">
+                        <div class="comm-step-num">2</div>
+                        <div class="comm-step-label">ADD MESSAGE</div>
+                    </div>
+                    <div class="comm-step-divider"></div>
+                    <div class="comm-step" data-step="3">
+                        <div class="comm-step-num">3</div>
+                        <div class="comm-step-label">SELECT TECHNOLOGY</div>
+                    </div>
+                    <div class="comm-step-divider"></div>
+                    <div class="comm-step" data-step="4">
+                        <div class="comm-step-num">4</div>
+                        <div class="comm-step-label">NETWORK CONDITIONS</div>
+                    </div>
+                    <div class="comm-step-divider"></div>
+                    <div class="comm-step" data-step="5">
+                        <div class="comm-step-num">5</div>
+                        <div class="comm-step-label">APPLY</div>
+                    </div>
+                    <div class="comm-step-divider"></div>
+                    <div class="comm-step" data-step="6">
+                        <div class="comm-step-num">6</div>
+                        <div class="comm-step-label">TRANSMISSION</div>
+                    </div>
+                </div>
+
+                <!-- ────────────────────────────────────────── -->
+                <!-- STEP 1: START CHANNEL                      -->
+                <!-- ────────────────────────────────────────── -->
+                <div id="step-panel-1" class="card mb-16" style="text-align:center; padding:48px 24px;">
+                    <div style="font-size:48px; margin-bottom:16px;">📡</div>
+                    <div class="card-title" style="font-size:22px; margin-bottom:8px;">START COMMUNICATION CHANNEL</div>
+                    <p class="text-secondary" style="font-size:13px; max-width:520px; margin:0 auto 28px; line-height:1.7;">
+                        Create a dedicated end-to-end communication session between Device A (sender) and Device B (receiver).
+                        The channel manages session state and enables the full transmission lifecycle.
+                    </p>
+                    <div class="grid-4 mb-28" style="max-width:700px; margin:0 auto 28px;">
+                        <div class="stat-card">
+                            <div class="stat-label">Channel ID</div>
+                            <div class="stat-value text-gradient" style="font-size:14px;">QM-——</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Device A</div>
+                            <div class="stat-value" style="font-size:14px; color:var(--accent-cyan);">SENDER</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Device B</div>
+                            <div class="stat-value" style="font-size:14px; color:var(--accent-violet);">RECEIVER</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Status</div>
+                            <div class="stat-value" style="font-size:14px; color:var(--text-muted);">INACTIVE</div>
+                        </div>
+                    </div>
+                    <button id="btn-start-channel" class="btn btn-primary" style="font-size:15px; padding:12px 36px;">
+                        ▶ START CHANNEL
+                    </button>
+                </div>
+
+                <!-- ────────────────────────────────────────── -->
+                <!-- STEP 2: ADD MESSAGE                        -->
+                <!-- ────────────────────────────────────────── -->
+                <div id="step-panel-2" class="card mb-16" style="display:none; padding:32px;">
+                    <div class="card-title mb-4">✉ ADD MESSAGE — Device A</div>
+                    <p class="text-secondary" style="font-size:12px; margin-bottom:20px;">
+                        This is the original payload from Device A. It is stored immutably once set, and never overwritten — used to verify integrity at Device B.
+                    </p>
+                    <textarea id="msg-input" class="form-input" rows="4"
+                        placeholder="Type your message from Device A to Device B..."
+                        style="width:100%; resize:vertical; font-family:'Share Tech Mono', monospace; font-size:13px; line-height:1.6;"></textarea>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:10px;">
+                        <div id="msg-char-count" class="text-muted" style="font-size:11px;">0 characters · 0 bytes</div>
+                        <button id="btn-set-message" class="btn btn-primary btn-sm" disabled>LOCK MESSAGE →</button>
+                    </div>
+                </div>
+
+                <!-- ────────────────────────────────────────── -->
+                <!-- STEP 3: TECHNOLOGY SELECTION              -->
+                <!-- ────────────────────────────────────────── -->
+                <div id="step-panel-3" class="mb-16" style="display:none;">
+                    <div class="card-title mb-16" style="font-size:15px; padding:0 4px;">⚙ SELECT TRANSMISSION TECHNOLOGY</div>
+                    <div class="tech-cards">
+                        <!-- PRESENT TECHNOLOGY -->
+                        <div class="tech-card" id="tech-present">
+                            <div class="tech-card-badge badge badge-warning">CONVENTIONAL</div>
+                            <div class="tech-card-icon">📻</div>
+                            <div class="tech-card-title">PRESENT TECHNOLOGY</div>
+                            <div class="tech-card-sub">Conventional / Existing Data Transmission</div>
+                            <div class="tech-features">
+                                <div class="tech-feature">
+                                    <div class="tech-feature-dot" style="background:var(--color-danger);"></div>
+                                    No fault recovery mechanism
+                                </div>
+                                <div class="tech-feature">
+                                    <div class="tech-feature-dot" style="background:var(--color-danger);"></div>
+                                    Vulnerable to network noise
+                                </div>
+                                <div class="tech-feature">
+                                    <div class="tech-feature-dot" style="background:var(--color-danger);"></div>
+                                    No acknowledgements
+                                </div>
+                                <div class="tech-feature">
+                                    <div class="tech-feature-dot" style="background:var(--color-danger);"></div>
+                                    No sequence numbers
+                                </div>
+                                <div class="tech-feature">
+                                    <div class="tech-feature-dot" style="background:var(--color-danger);"></div>
+                                    No retransmission on loss
+                                </div>
+                                <div class="tech-feature">
+                                    <div class="tech-feature-dot" style="background:var(--color-warning);"></div>
+                                    Integrity may fail with noise
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- QUMESH TECHNOLOGY -->
+                        <div class="tech-card" id="tech-qumesh">
+                            <div class="tech-card-badge badge badge-success">RECOMMENDED</div>
+                            <div class="tech-card-icon">⚛</div>
+                            <div class="tech-card-title text-gradient">QUMESH TECHNOLOGY</div>
+                            <div class="tech-card-sub">Fault-Tolerant Intelligent Mesh Transmission</div>
+                            <div class="tech-features">
+                                <div class="tech-feature">
+                                    <div class="tech-feature-dot" style="background:var(--color-success);"></div>
+                                    Acknowledgements (ACK) per packet
+                                </div>
+                                <div class="tech-feature">
+                                    <div class="tech-feature-dot" style="background:var(--color-success);"></div>
+                                    Sequence numbers
+                                </div>
+                                <div class="tech-feature">
+                                    <div class="tech-feature-dot" style="background:var(--color-success);"></div>
+                                    Heartbeat channel monitoring
+                                </div>
+                                <div class="tech-feature">
+                                    <div class="tech-feature-dot" style="background:var(--color-success);"></div>
+                                    Retransmission on ACK timeout
+                                </div>
+                                <div class="tech-feature">
+                                    <div class="tech-feature-dot" style="background:var(--color-success);"></div>
+                                    Message buffer & reassembly
+                                </div>
+                                <div class="tech-feature">
+                                    <div class="tech-feature-dot" style="background:var(--color-success);"></div>
+                                    Integrity guaranteed at Device B
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ────────────────────────────────────────── -->
+                <!-- STEP 4: NETWORK CONDITIONS                 -->
+                <!-- ────────────────────────────────────────── -->
+                <div id="step-panel-4" class="card mb-16" style="display:none; padding:28px;">
+                    <div class="card-title mb-4">⚡ NETWORK CONDITIONS [SIMULATION]</div>
+                    <p class="text-secondary" style="font-size:12px; margin-bottom:24px;">
+                        Configure simulated network noise applied between Device A and Device B. Noise randomly corrupts or drops payload characters during transmission.
+                    </p>
+
+                    <div class="noise-slider-wrap mb-20">
+                        <span style="font-size:12px; font-weight:600; color:var(--text-secondary); min-width:80px;">Noise Level</span>
+                        <input type="range" id="noise-slider" class="noise-slider" min="0" max="100" value="0" step="5">
+                        <span id="noise-value-badge" class="noise-badge">0%</span>
+                    </div>
+
+                    <div class="noise-preset-btns mb-16">
+                        <div class="noise-preset active" data-value="0">OFF (0%)</div>
+                        <div class="noise-preset" data-value="20">LOW (20%)</div>
+                        <div class="noise-preset" data-value="50">MEDIUM (50%)</div>
+                        <div class="noise-preset" data-value="75">HIGH (75%)</div>
+                        <div class="noise-preset" data-value="100">MAX (100%)</div>
+                    </div>
+
+                    <div style="font-size:11px; color:var(--text-muted); border-top: 1px solid var(--border-subtle); padding-top:12px;">
+                        ⚠ Noise is simulated. It affects payload bytes after leaving Device A and before reaching Device B.
+                        Present Technology cannot recover from this. QuMesh detects, retransmits, and delivers the original payload.
+                    </div>
+                </div>
+
+                <!-- ────────────────────────────────────────── -->
+                <!-- STEP 5: APPLY — TRANSMISSION PREVIEW       -->
+                <!-- ────────────────────────────────────────── -->
+                <div id="step-panel-5" class="card mb-16" style="display:none; padding:28px;">
+                    <div class="card-title mb-16">📋 TRANSMISSION PREVIEW</div>
+                    <div id="tx-preview-box" class="tx-preview"></div>
+                </div>
+
+                <!-- ────────────────────────────────────────── -->
+                <!-- STEP 6: LIVE TRANSMISSION                  -->
+                <!-- ────────────────────────────────────────── -->
+                <div id="step-panel-6" style="display:none;">
+
+                    <!-- Canvas Topology -->
+                    <div class="card mb-16" style="padding:20px;">
+                        <div class="card-title mb-12">📡 LIVE TRANSMISSION CHANNEL [SIMULATION]</div>
+                        <div class="comm-canvas-wrap">
+                            <canvas id="comm-canvas" height="180"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Monitor Grid -->
+                    <div class="comm-monitors mb-16">
+                        <!-- Heartbeat Monitor -->
+                        <div class="comm-monitor-card">
+                            <div class="comm-monitor-title">💓 HEARTBEAT MONITOR</div>
+                            <div class="hb-device">
+                                <div class="hb-name">DEVICE A</div>
+                                <div class="hb-status"><div class="hb-dot"></div>ONLINE</div>
+                            </div>
+                            <div class="hb-device">
+                                <div class="hb-name">DEVICE B</div>
+                                <div class="hb-status"><div class="hb-dot"></div>ONLINE</div>
+                            </div>
+                            <div style="margin-top:10px; font-size:11px; color:var(--text-muted);">
+                                Last HB: <span id="hb-last">—</span>
+                            </div>
+                            <div style="margin-top:6px; font-size:11px; font-weight:700;" id="hb-channel-health">CHANNEL ACTIVE</div>
+                        </div>
+
+                        <!-- Sequence & ACKs -->
+                        <div class="comm-monitor-card">
+                            <div class="comm-monitor-title">🔢 SEQUENCE NUMBERS</div>
+                            <div class="seq-item">
+                                <span style="color:var(--text-muted);">NEXT SEQ</span>
+                                <span id="seq-next" style="color:var(--accent-cyan);">SEQ 001</span>
+                            </div>
+                            <div class="seq-item" style="margin-bottom:16px;">
+                                <span style="color:var(--text-muted);">LAST ACK</span>
+                                <span id="seq-last-ack" style="color:var(--color-success);">—</span>
+                            </div>
+                            <div class="comm-monitor-title" style="margin-top:12px;">✅ ACKNOWLEDGEMENTS</div>
+                            <div id="ack-list">
+                                <div class="text-muted" style="font-size:11px;">Awaiting packets...</div>
+                            </div>
+                        </div>
+
+                        <!-- Retransmission -->
+                        <div class="comm-monitor-card">
+                            <div class="comm-monitor-title">↺ RETRANSMISSION</div>
+                            <div class="seq-item mb-8">
+                                <span style="color:var(--text-muted);">RETRY COUNT</span>
+                                <span id="retransmit-count" style="color:var(--color-warning);">0</span>
+                            </div>
+                            <div id="retransmit-display">
+                                <div style="font-size:11px; color:var(--text-muted);">None</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Message Buffer -->
+                    <div class="card mb-16" style="padding:20px;">
+                        <div class="card-title mb-16">▤ MESSAGE BUFFER</div>
+                        <div class="buffer-stats">
+                            <div class="buffer-stat">
+                                <div class="buffer-stat-val" style="color:var(--color-warning);" id="buf-pending">0</div>
+                                <div class="buffer-stat-label">Pending</div>
+                            </div>
+                            <div class="buffer-stat">
+                                <div class="buffer-stat-val" style="color:var(--color-success);" id="buf-acked">0</div>
+                                <div class="buffer-stat-label">ACK'd</div>
+                            </div>
+                            <div class="buffer-stat">
+                                <div class="buffer-stat-val" style="color:var(--color-danger);" id="buf-retrying">0</div>
+                                <div class="buffer-stat-label">Retrying</div>
+                            </div>
+                            <div class="buffer-stat">
+                                <div class="buffer-stat-val" style="color:var(--accent-cyan);" id="buf-delivered">0</div>
+                                <div class="buffer-stat-label">Delivered</div>
+                            </div>
+                        </div>
+                        <div id="buf-packet-list">
+                            <div style="font-size:11px; color:var(--text-muted);">No packets yet</div>
+                        </div>
+                    </div>
+
+                    <!-- Event Log -->
+                    <div class="card mb-16" style="padding:20px;">
+                        <div class="card-title mb-12">▶ TRANSMISSION EVENT LOG</div>
+                        <div class="event-log-comm" id="comm-event-log"></div>
+                    </div>
+
+                </div>
+
+                <!-- Canvas (always present in DOM for animation) -->
+                <div id="comm-canvas-bg" style="display:none;">
+                    <canvas id="comm-canvas-hidden" height="1"></canvas>
+                </div>
+
+                <!-- ────────────────────────────────────────── -->
+                <!-- RESULT PANEL (shows after transmission)    -->
+                <!-- ────────────────────────────────────────── -->
+                <div id="result-panel" class="result-panel mb-16" style="display:none;">
+                    <div class="card-title mb-16" id="result-title">DEVICE B — RECEIVED MESSAGE</div>
+
+                    <div class="result-comparison">
+                        <div class="result-device">
+                            <div class="result-device-label">📤 DEVICE A — ORIGINAL</div>
+                            <div class="result-message" id="result-original-msg" style="color:var(--accent-cyan);"></div>
+                        </div>
+                        <div class="result-arrow">→</div>
+                        <div class="result-device">
+                            <div class="result-device-label">📥 DEVICE B — RECEIVED</div>
+                            <div class="result-message" id="result-received-msg"></div>
+                        </div>
+                    </div>
+
+                    <div class="result-integrity-row" id="result-integrity-badges"></div>
+                </div>
+
+                <!-- ────────────────────────────────────────── -->
+                <!-- COMPARISON TABLE                           -->
+                <!-- ────────────────────────────────────────── -->
+                <div class="card mb-24">
+                    <div class="card-header">
+                        <div class="card-title">⚖ TRANSMISSION TECHNOLOGY COMPARISON</div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="comparison-table">
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
+                                    <th style="color:var(--color-danger);">Present Technology</th>
+                                    <th style="color:var(--accent-cyan);">QuMesh Technology</th>
+                                </tr>
+                            </thead>
+                            <tbody id="comparison-table-body">
+                                <tr>
+                                    <td class="metric-name">Original Payload Preserved</td>
+                                    <td><span class="cmp-yes">✓</span></td>
+                                    <td><span class="cmp-yes">✓</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="metric-name">Noise Exposure</td>
+                                    <td><span class="cmp-no">Unprotected</span></td>
+                                    <td><span class="cmp-limited">Detected & Recovered</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="metric-name">Corruption Detection</td>
+                                    <td><span class="cmp-limited">Limited</span></td>
+                                    <td><span class="cmp-yes">✓ Per-packet</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="metric-name">Acknowledgements</td>
+                                    <td><span class="cmp-na">—</span></td>
+                                    <td><span class="cmp-yes">✓</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="metric-name">Heartbeat Monitor</td>
+                                    <td><span class="cmp-na">—</span></td>
+                                    <td><span class="cmp-yes">✓</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="metric-name">Sequence Numbers</td>
+                                    <td><span class="cmp-na">—</span></td>
+                                    <td><span class="cmp-yes">✓</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="metric-name">Retransmission</td>
+                                    <td><span class="cmp-na">—</span></td>
+                                    <td><span class="cmp-yes">✓</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="metric-name">Message Buffer</td>
+                                    <td><span class="cmp-na">—</span></td>
+                                    <td><span class="cmp-yes">✓</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="metric-name">Final Integrity</td>
+                                    <td><span class="cmp-variable">Variable (May Fail)</span></td>
+                                    <td><span class="cmp-reliable">✓ Reliable</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="metric-name">Delivery Status</td>
+                                    <td><span class="cmp-variable">Variable</span></td>
+                                    <td><span class="cmp-reliable">✓ Guaranteed</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="/frontend/js/api.js"></script>
+    <script src="/frontend/js/nav.js"></script>
+    <script src="/frontend/js/comm-canvas.js"></script>
+    <script src="/frontend/js/comm.js"></script>
+</body>
+</html>

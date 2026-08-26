@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q-CORE // QUANTUM RESILIENCE ORCHESTRATOR</title>
+    <link rel="stylesheet" href="/frontend/css/qcore.css">
+</head>
+<body>
+
+    <!-- 3D Canvas Viewport Container -->
+    <div id="qcore-canvas-container">
+        <canvas id="qcore-canvas"></canvas>
+    </div>
+
+    <!-- Spatial Holographic UI Overlay Layer -->
+    <div id="qcore-ui-layer">
+        
+        <!-- Header Bar -->
+        <header class="qcore-header interactive">
+            <div class="brand-section">
+                <div class="brand-logo">
+                    <div class="brand-logo-inner"></div>
+                </div>
+                <div>
+                    <div class="brand-title">Q-CORE // <span>QUANTUM RESILIENCE</span></div>
+                    <div class="brand-subtitle">POST-QUANTUM IOT MESH COMMAND CENTER</div>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <div id="conn-status-badge" class="conn-badge online">
+                    <div class="conn-dot"></div>Q-CORE CONNECTING...
+                </div>
+                <button class="btn-qcore btn-accent" id="btn-mission-demo">▶ MISSION DEMO</button>
+                <a href="/Dashboard.html" class="btn-qcore" title="Emergency Legacy Dashboard">⚙ LEGACY DASHBOARD</a>
+            </div>
+        </header>
+
+        <!-- Main Body Layout: Split Left & Right Spatial Panels -->
+        <div class="qcore-body-layout">
+            
+            <!-- Left HUD Panel: Network Telemetry & Resilience -->
+            <div class="hud-panel">
+                <div class="hud-title">
+                    <span>SYSTEM INTEGRITY</span>
+                    <span id="val-integrity" style="color:#fff; font-size:16px;">100.0%</span>
+                </div>
+
+                <!-- Quantum Resilience Score Widget -->
+                <div class="stat-box" id="resilience-score-widget" style="border-color:var(--cyan); background:rgba(0,242,254,0.06);">
+                    <div class="lbl" style="color:var(--cyan);">QUANTUM RESILIENCE SCORE</div>
+                    <div class="val" style="font-size:26px; color:#fff;" id="resilience-total-val">98.7</div>
+                    <div class="sub" style="color:var(--text-muted);">Click for cryptographic breakdown →</div>
+                </div>
+
+                <!-- Metric Counters Grid -->
+                <div class="stat-box-grid">
+                    <div class="stat-box">
+                        <div class="lbl">PACKETS SENT</div>
+                        <div class="val" id="val-sent">0</div>
+                        <div class="sub">Framed socket data</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="lbl">RECEIVED</div>
+                        <div class="val" id="val-received">0</div>
+                        <div class="sub">ML-DSA verified</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="lbl">PACKET LOSS</div>
+                        <div class="val" id="val-lost" style="color:var(--amber);">0</div>
+                        <div class="sub">Simulated loss rate</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="lbl">XOR ERASURE</div>
+                        <div class="val" id="val-erasure" style="color:var(--blue);">0</div>
+                        <div class="sub">Parity restored</div>
+                    </div>
+                </div>
+
+                <!-- Latency Telemetry -->
+                <div class="stat-box-grid">
+                    <div class="stat-box">
+                        <div class="lbl">KEM LATENCY</div>
+                        <div class="val" id="val-kem-latency" style="font-size:15px;">0.42 ms</div>
+                        <div class="sub">ML-KEM-768</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="lbl">DSA VERIFY</div>
+                        <div class="val" id="val-dsa-latency" style="font-size:15px;">0.18 ms</div>
+                        <div class="sub">ML-DSA-44</div>
+                    </div>
+                </div>
+
+                <!-- Security Counts -->
+                <div class="stat-box">
+                    <div class="lbl">BYZANTINE DETECTED</div>
+                    <div class="val" id="val-byzantine-count" style="font-size:15px; color:var(--red);">0 / 0</div>
+                    <div class="sub">Invalid ML-DSA signatures</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="lbl">FORGED HEARTBEATS</div>
+                    <div class="val" id="val-forged-count" style="font-size:15px; color:var(--amber);">0 / 0</div>
+                    <div class="sub">HMAC MAC rejections</div>
+                </div>
+            </div>
+
+            <!-- Right HUD Panel: Threat Radar & Attack Control Room -->
+            <div class="hud-panel">
+                <div class="hud-title">THREAT RADAR</div>
+
+                <!-- Threat Radar Widget -->
+                <div class="radar-widget">
+                    <div class="radar-canvas-container">
+                        <canvas id="radar-canvas" class="radar-canvas" width="64" height="64"></canvas>
+                    </div>
+                    <div class="radar-info">
+                        <div class="radar-status" id="radar-status-text">NORMAL</div>
+                        <div class="radar-score" id="radar-score-text">THREAT LEVEL: LOW</div>
+                    </div>
+                </div>
+
+                <div class="hud-title">ATTACK CONTROL ROOM</div>
+
+                <!-- Attack Injection Controls -->
+                <button class="btn-qcore btn-danger" id="btn-attack-byzantine">
+                    ⚡ INJECT BYZANTINE PACKET
+                </button>
+                <button class="btn-qcore btn-danger" id="btn-attack-forged">
+                    🛡 FORGE HMAC HEARTBEAT
+                </button>
+                <button class="btn-qcore btn-danger" id="btn-attack-partition">
+                    ✂ TRIGGER NETWORK PARTITION
+                </button>
+
+                <div class="hud-title">CRYPTOGRAPHIC AUDIT</div>
+
+                <button class="btn-qcore" id="btn-open-ledger">
+                    ▤ VIEW CRYPTOGRAPHIC LEDGER
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Footer Control Bar -->
+        <footer class="qcore-footer interactive">
+            <div class="camera-preset-group">
+                <button class="btn-qcore" id="btn-view-overview">🌐 OVERVIEW</button>
+                <button class="btn-qcore" id="btn-view-reset">⟲ RESET VIEW</button>
+            </div>
+
+            <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">
+                POST-QUANTUM TRANSPORTS: ML-KEM-768 | ML-DSA-44 | HKDF | XOR ERASURE
+            </div>
+
+            <div class="camera-preset-group">
+                <button class="btn-qcore" id="btn-toggle-motion" title="Toggle Reduced Motion">MOTION</button>
+                <button class="btn-qcore" id="btn-toggle-contrast" title="Toggle High Contrast">CONTRAST</button>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Incident Alert Banner Notification -->
+    <div id="incident-banner">
+        <span style="font-size:18px;">⚠️</span>
+        <div>
+            <div id="incident-title" style="font-size:14px; text-transform:uppercase;">ATTACK DETECTED</div>
+            <div id="incident-detail" style="font-family:var(--font-mono); font-size:11px; color:rgba(255,255,255,0.85);">
+                ML-DSA SIGNATURE REJECTED
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission Demo Banner Overlay -->
+    <div id="demo-banner">
+        <span style="color:var(--cyan); font-weight:bold; font-size:14px;">▶ MISSION DEMO:</span>
+        <span id="demo-step-text" class="demo-step-text">INITIALIZING SCENARIO...</span>
+        <button class="btn-qcore btn-danger" id="btn-stop-demo" style="padding:4px 8px; font-size:10px;">STOP</button>
+    </div>
+
+    <!-- Spatial Node Hover Tooltip -->
+    <div id="qcore-tooltip">
+        <div class="tooltip-node-id" id="tooltip-id">NODE-01</div>
+        <div class="tooltip-status" id="tooltip-status">STATUS: CONNECTED</div>
+    </div>
+
+    <!-- Quantum Resilience Score Breakdown Modal -->
+    <div class="qcore-modal" id="modal-resilience">
+        <div class="modal-header">
+            <div class="modal-title">QUANTUM RESILIENCE SCORE</div>
+            <button class="modal-close" id="modal-resilience-close">✕</button>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted);">
+            Transparent calculation derived from real-time Python backend telemetry.
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(0,242,254,0.08); padding:16px; border-radius:8px; border:1px solid var(--cyan);">
+            <span style="font-family:var(--font-head); font-size:18px; font-weight:bold; color:#fff;">TOTAL SCORE</span>
+            <span style="font-family:var(--font-head); font-size:36px; font-weight:900; color:var(--cyan);" id="modal-score-total">98.7%</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px; font-family:var(--font-mono); font-size:12px;">
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(0,242,254,0.1); padding-bottom:6px;">
+                <span>CONFIDENTIALITY (ML-KEM-768):</span>
+                <span id="score-val-confidentiality" style="color:var(--green); font-weight:bold;">100.0%</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(0,242,254,0.1); padding-bottom:6px;">
+                <span>AUTHENTICITY (ML-DSA-44 & HMAC):</span>
+                <span id="score-val-authenticity" style="color:var(--green); font-weight:bold;">98.5%</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(0,242,254,0.1); padding-bottom:6px;">
+                <span>DELIVERY (Socket Transport & Retransmission):</span>
+                <span id="score-val-delivery" style="color:var(--green); font-weight:bold;">97.2%</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(0,242,254,0.1); padding-bottom:6px;">
+                <span>RECOVERY (XOR Erasure Restorations):</span>
+                <span id="score-val-recovery" style="color:var(--blue); font-weight:bold;">98.9%</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding-bottom:6px;">
+                <span>AVAILABILITY (Node Swarm Uptime):</span>
+                <span id="score-val-availability" style="color:var(--green); font-weight:bold;">99.0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cryptographic Ledger Modal -->
+    <div class="qcore-modal" id="modal-ledger">
+        <div class="modal-header">
+            <div class="modal-title">CRYPTOGRAPHIC AUDIT LEDGER</div>
+            <button class="modal-close" id="modal-ledger-close">✕</button>
+        </div>
+        <div class="ledger-list" id="ledger-block-list">
+            <div style="color:var(--text-muted); font-family:var(--font-mono);">Loading cryptographic blocks...</div>
+        </div>
+    </div>
+
+    <!-- Node Inspector Modal -->
+    <div class="qcore-modal" id="modal-node-inspector">
+        <div class="modal-header">
+            <div class="modal-title">NODE INSPECTOR // <span id="inspect-node-id">NODE-01</span></div>
+            <button class="modal-close" id="modal-inspector-close">✕</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-family:var(--font-mono); font-size:12px;">
+            <div class="stat-box">
+                <div class="lbl">STATUS</div>
+                <div class="val" id="inspect-node-status" style="font-size:16px; color:var(--cyan);">CONNECTED</div>
+            </div>
+            <div class="stat-box">
+                <div class="lbl">TAMPER EVENTS</div>
+                <div class="val" id="inspect-tampered" style="font-size:16px; color:var(--red);">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="lbl">PACKETS SENT</div>
+                <div class="val" id="inspect-sent" style="font-size:16px;">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="lbl">PACKETS RECEIVED</div>
+                <div class="val" id="inspect-received" style="font-size:16px;">0</div>
+            </div>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:11px; background:rgba(4,9,20,0.6); padding:12px; border-radius:6px; border:1px solid rgba(0,242,254,0.15);">
+            <div>POST-QUANTUM KEM: <span id="inspect-kem" style="color:var(--green);">ML-KEM-768 ESTABLISHED</span></div>
+            <div style="margin-top:6px;">SIGNATURE SCHEME: <span id="inspect-dsa" style="color:var(--green);">ML-DSA-44 ACTIVE</span></div>
+        </div>
+    </div>
+
+    <!-- Cinematic Boot Overlay Screen -->
+    <div id="intro-overlay">
+        <div class="intro-content">
+            <div class="intro-glitch-title">Q-CORE</div>
+            <div class="intro-subtitle">QUANTUM RESILIENCE ORCHESTRATOR</div>
+
+            <div class="intro-steps">
+                <div class="intro-step">Initializing mesh topology...</div>
+                <div class="intro-step">Establishing secure transport...</div>
+                <div class="intro-step">ML-KEM-768 ........ READY</div>
+                <div class="intro-step">ML-DSA-44 ......... READY</div>
+                <div class="intro-step">Fault tolerance ... READY</div>
+                <div class="intro-step">Heartbeat monitor . READY</div>
+                <div class="intro-step">Audit ledger ...... READY</div>
+                <div class="intro-step" style="font-weight:bold; color:var(--green);">NETWORK STATUS: SECURE</div>
+            </div>
+
+            <button class="btn-qcore btn-accent" id="btn-skip-intro">SKIP INTRO ➔</button>
+        </div>
+    </div>
+
+    <!-- Vendor Libraries (100% Offline Local Copies) -->
+    <script src="/frontend/js/vendor/three.min.js"></script>
+    <script src="/frontend/js/vendor/OrbitControls.js"></script>
+    <script src="/frontend/js/vendor/CopyShader.js"></script>
+    <script src="/frontend/js/vendor/LuminosityHighPassShader.js"></script>
+    <script src="/frontend/js/vendor/EffectComposer.js"></script>
+    <script src="/frontend/js/vendor/RenderPass.js"></script>
+    <script src="/frontend/js/vendor/ShaderPass.js"></script>
+    <script src="/frontend/js/vendor/UnrealBloomPass.js"></script>
+
+    <!-- Q-CORE Modular Application Architecture -->
+    <script src="/frontend/js/qcore/qcore-state.js"></script>
+    <script src="/frontend/js/qcore/qcore-api.js"></script>
+    <script src="/frontend/js/qcore/qcore-camera.js"></script>
+    <script src="/frontend/js/qcore/qcore-scene.js"></script>
+    <script src="/frontend/js/qcore/qcore-quantum-core.js"></script>
+    <script src="/frontend/js/qcore/qcore-nodes.js"></script>
+    <script src="/frontend/js/qcore/qcore-links.js"></script>
+    <script src="/frontend/js/qcore/qcore-packets.js"></script>
+    <script src="/frontend/js/qcore/qcore-effects.js"></script>
+    <script src="/frontend/js/qcore/qcore-attacks.js"></script>
+    <script src="/frontend/js/qcore/qcore-recovery.js"></script>
+    <script src="/frontend/js/qcore/qcore-timeline.js"></script>
+    <script src="/frontend/js/qcore/qcore-hud.js"></script>
+    <script src="/frontend/js/qcore/qcore-threat-radar.js"></script>
+    <script src="/frontend/js/qcore/qcore-audit-ledger.js"></script>
+    <script src="/frontend/js/qcore/qcore-node-inspector.js"></script>
+    <script src="/frontend/js/qcore/qcore-intro.js"></script>
+    <script src="/frontend/js/qcore/qcore-demo.js"></script>
+    <script src="/frontend/js/qcore/qcore-app.js"></script>
+
+</body>
+</html>

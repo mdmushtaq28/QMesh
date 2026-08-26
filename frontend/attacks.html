@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attack Simulator — QuMesh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/css/qumesh.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div id="sidebar-container"></div>
+
+        <main class="main-content">
+            <div class="page-container">
+                <div id="header-container"></div>
+
+                <!-- Simulation Banner -->
+                <div class="card mb-24" style="border-color: rgba(245, 158, 11, 0.3); background: rgba(245, 158, 11, 0.04);">
+                    <div class="card-title" style="color: var(--color-warning);">⚠️ CONTROLLED SECURITY SIMULATION ENVIRONMENT</div>
+                    <div class="card-subtitle" style="color: var(--text-secondary);">
+                        All attack actions below are real-time security simulations evaluated by the live QuMesh backend engine to validate ML-DSA-44 signature verification, HMAC-SHA-256 heartbeat integrity, and partition timeout detection.
+                    </div>
+                </div>
+
+                <!-- Visual Simulation Flow -->
+                <div class="card mb-24">
+                    <div class="card-title">🔄 Simulation Execution Workflow</div>
+                    <div class="flow-steps mt-16" style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:center; padding:12px 0;">
+                        <div class="flow-step" style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); padding:12px 18px; border-radius:8px; text-align:center;">
+                            <div style="font-size:18px;">▶️</div>
+                            <div style="font-size:11px; font-weight:700; margin-top:4px;" class="text-gradient">SIMULATION STARTED</div>
+                        </div>
+                        <div style="color:var(--accent-cyan); font-weight:bold;">→</div>
+                        <div class="flow-step" style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); padding:12px 18px; border-radius:8px; text-align:center;">
+                            <div style="font-size:18px;">🔥</div>
+                            <div style="font-size:11px; font-weight:700; margin-top:4px;" class="text-gradient">EVENT INJECTED</div>
+                        </div>
+                        <div style="color:var(--accent-cyan); font-weight:bold;">→</div>
+                        <div class="flow-step" style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); padding:12px 18px; border-radius:8px; text-align:center;">
+                            <div style="font-size:18px;">🔍</div>
+                            <div style="font-size:11px; font-weight:700; margin-top:4px;" class="text-gradient">DETECTION</div>
+                        </div>
+                        <div style="color:var(--accent-cyan); font-weight:bold;">→</div>
+                        <div class="flow-step" style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); padding:12px 18px; border-radius:8px; text-align:center;">
+                            <div style="font-size:18px;">🛡</div>
+                            <div style="font-size:11px; font-weight:700; margin-top:4px;" class="text-gradient">RESPONSE</div>
+                        </div>
+                        <div style="color:var(--accent-cyan); font-weight:bold;">→</div>
+                        <div class="flow-step" style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); padding:12px 18px; border-radius:8px; text-align:center;">
+                            <div style="font-size:18px;">✨</div>
+                            <div style="font-size:11px; font-weight:700; margin-top:4px;" class="text-gradient">RECOVERY</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attack Action Cards -->
+                <div class="section">
+                    <div class="section-title" style="font-size:15px; font-weight:700; margin-bottom:16px;">🔥 Trigger Attack Scenario Simulations</div>
+                    <div class="attack-grid mb-24">
+                        <div class="attack-card" onclick="triggerAttack('byzantine')">
+                            <div class="attack-card-icon">⚡</div>
+                            <div class="attack-card-title" style="color: var(--color-danger);">Inject Byzantine Packet</div>
+                            <div class="attack-card-desc">Corrupt next DATA packet signature to verify ML-DSA-44 rejection</div>
+                        </div>
+
+                        <div class="attack-card" onclick="triggerAttack('forged_heartbeat')">
+                            <div class="attack-card-icon">🛡</div>
+                            <div class="attack-card-title" style="color: var(--color-warning);">Replay Forged Heartbeat</div>
+                            <div class="attack-card-desc">Inject invalid HMAC payload to test session key verification</div>
+                        </div>
+
+                        <div class="attack-card" onclick="triggerAttack('partition')">
+                            <div class="attack-card-icon">✂</div>
+                            <div class="attack-card-title" style="color: var(--accent-violet);">Simulate Swarm Partition</div>
+                            <div class="attack-card-desc">Disconnect swarm socket traffic for 12 seconds</div>
+                        </div>
+
+                        <div class="attack-card" onclick="triggerAttack('node_failure')">
+                            <div class="attack-card-icon">🔌</div>
+                            <div class="attack-card-title" style="color: var(--color-danger);">Simulate Node Failure</div>
+                            <div class="attack-card-desc">Halt node heartbeats to test 10s timeout detection</div>
+                        </div>
+
+                        <div class="attack-card" onclick="triggerAttack('packet_loss')">
+                            <div class="attack-card-icon">📦</div>
+                            <div class="attack-card-title" style="color: var(--color-info);">Simulate Heavy Packet Loss</div>
+                            <div class="attack-card-desc">Inject 50% simulated loss to verify XOR FEC erasure recovery</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Event Stream Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📡 Live Simulation & Security Event Stream [SIMULATION]</div>
+                        <button class="btn btn-ghost btn-sm" onclick="loadAttackLog()">Refresh Stream</button>
+                    </div>
+                    <div class="event-stream" id="attack-event-stream">
+                        <div class="state-loading">
+                            <div class="state-desc">Loading event stream...</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="/frontend/js/api.js"></script>
+    <script src="/frontend/js/nav.js"></script>
+    <script src="/frontend/js/attacks.js"></script>
+</body>
+</html>
+

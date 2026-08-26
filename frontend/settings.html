@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings — QuMesh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/css/qumesh.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div id="sidebar-container"></div>
+
+        <main class="main-content">
+            <div class="page-container">
+                <div id="header-container"></div>
+
+                <div class="grid-2 mb-24">
+                    <!-- Backend & Server Settings -->
+                    <div class="card">
+                        <div class="card-title">🖥 Backend Server Configuration</div>
+                        <div class="card-subtitle">Local QuMesh engine connection details</div>
+
+                        <div class="node-info-grid mt-24">
+                            <div class="node-info-item">
+                                <span class="node-info-label">API Base URL</span>
+                                <span class="node-info-value" id="set-api-url">http://127.0.0.1:8000</span>
+                            </div>
+                            <div class="node-info-item">
+                                <span class="node-info-label">TCP Swarm Port</span>
+                                <span class="node-info-value">9999</span>
+                            </div>
+                            <div class="node-info-item">
+                                <span class="node-info-label">Heartbeat Timeout</span>
+                                <span class="node-info-value">10.0 seconds</span>
+                            </div>
+                            <div class="node-info-item">
+                                <span class="node-info-label">Partition Window</span>
+                                <span class="node-info-value">5.0 seconds</span>
+                            </div>
+                            <div class="node-info-item">
+                                <span class="node-info-label">Packet Loss Rate</span>
+                                <span class="node-info-value">10.0% (Simulated)</span>
+                            </div>
+                            <div class="node-info-item">
+                                <span class="node-info-label">Persistence File</span>
+                                <span class="node-info-value">data/devices.json</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security & Environment Info -->
+                    <div class="card">
+                        <div class="card-title">🛡 Cryptographic Suite Status</div>
+                        <div class="card-subtitle">Active security primitives</div>
+
+                        <div class="node-info-grid mt-24">
+                            <div class="node-info-item">
+                                <span class="node-info-label">Key Establishment</span>
+                                <span class="node-info-value">ML-KEM-768 (pqcrypto)</span>
+                            </div>
+                            <div class="node-info-item">
+                                <span class="node-info-label">Digital Signature</span>
+                                <span class="node-info-value">ML-DSA-44 (pqcrypto)</span>
+                            </div>
+                            <div class="node-info-item">
+                                <span class="node-info-label">Heartbeat MAC</span>
+                                <span class="node-info-value">HMAC-SHA-256</span>
+                            </div>
+                            <div class="node-info-item">
+                                <span class="node-info-label">Audit Log</span>
+                                <span class="node-info-value">SHA-256 Hash Chain</span>
+                            </div>
+                            <div class="node-info-item">
+                                <span class="node-info-label">Private Key Protection</span>
+                                <span class="node-info-value" style="color:var(--color-success);">Strictly Redacted</span>
+                            </div>
+                            <div class="node-info-item">
+                                <span class="node-info-label">CORS / PNA</span>
+                                <span class="node-info-value" style="color:var(--color-success);">Enabled</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UI Preferences Card -->
+                <div class="card mb-24">
+                    <div class="card-title">⚙ UI & Operations Preferences</div>
+                    <div class="card-subtitle">Local dashboard display settings</div>
+
+                    <div class="grid-3 mt-24">
+                        <div class="form-group">
+                            <label class="form-label">Dashboard Theme</label>
+                            <select id="opt-theme" class="form-select" onchange="saveSetting('theme', this.value)">
+                                <option value="navy">Cyber Dark Navy (Default)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Sidebar Default State</label>
+                            <select id="opt-sidebar" class="form-select" onchange="saveSetting('sidebar', this.value)">
+                                <option value="expanded">Expanded</option>
+                                <option value="collapsed">Collapsed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Telemetry Polling Interval</label>
+                            <select id="opt-polling" class="form-select" onchange="saveSetting('polling', this.value)">
+                                <option value="2000">Fast (2.0 sec)</option>
+                                <option value="5000">Normal (5.0 sec)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Assurance Banner -->
+                <div class="card" style="border-color: rgba(34, 197, 94, 0.3); background: rgba(34, 197, 94, 0.04);">
+                    <div class="card-title" style="color: var(--color-success);">🔒 SECURITY ASSERTION & PRIVACY</div>
+                    <p style="font-size:12px; color:var(--text-secondary); margin-top:6px; line-height:1.6;">
+                        QuMesh frontend JavaScript never requests, receives, or exposes private signing keys or decapsulation secret keys. All secret key operations execute strictly within isolated server memory spaces.
+                    </p>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="/frontend/js/api.js"></script>
+    <script src="/frontend/js/nav.js"></script>
+    <script src="/frontend/js/settings.js"></script>
+</body>
+</html>

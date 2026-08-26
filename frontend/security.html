@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security & Cryptography — QuMesh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/css/qumesh.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div id="sidebar-container"></div>
+
+        <main class="main-content">
+            <div class="page-container">
+                <div id="header-container"></div>
+
+                <!-- Stats Bar -->
+                <div class="stat-grid mb-24">
+                    <div class="stat-card">
+                        <div class="stat-label">ML-KEM Handshakes</div>
+                        <div class="stat-value text-gradient" id="sec-val-kem-count">0</div>
+                        <div class="stat-sub">Key encapsulation count</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Avg KEM Handshake</div>
+                        <div class="stat-value" id="sec-val-kem-avg">0.00 ms</div>
+                        <div class="stat-sub">KeyGen + Encap + Decap</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Avg Signature Verify</div>
+                        <div class="stat-value" id="sec-val-verify-avg">0.00 ms</div>
+                        <div class="stat-sub">ML-DSA-44 verify time</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Byzantine Detected</div>
+                        <div class="stat-value" style="color:var(--color-success);" id="sec-val-byz">0</div>
+                        <div class="stat-sub">Rejected tampered packets</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Forged Heartbeats Rejected</div>
+                        <div class="stat-value" style="color:var(--color-success);" id="sec-val-forged">0</div>
+                        <div class="stat-sub">HMAC verification failures</div>
+                    </div>
+                </div>
+
+                <!-- Cryptographic Algorithms Grid -->
+                <div class="section">
+                    <div class="section-title">🔐 Cryptographic Protocol Suite</div>
+                    <div class="grid-3 mb-24">
+                        <div class="card">
+                            <div class="card-title text-gradient">ML-KEM-768</div>
+                            <div class="card-subtitle">Key Encapsulation Mechanism (NIST FIPS 203)</div>
+                            <div class="node-divider"></div>
+                            <div class="node-info-grid">
+                                <div class="node-info-item">
+                                    <span class="node-info-label">Security Category</span>
+                                    <span class="node-info-value">NIST Level 3 (AES-192 equiv)</span>
+                                </div>
+                                <div class="node-info-item">
+                                    <span class="node-info-label">Public Key Size</span>
+                                    <span class="node-info-value">1,184 bytes</span>
+                                </div>
+                                <div class="node-info-item">
+                                    <span class="node-info-label">Ciphertext Size</span>
+                                    <span class="node-info-value">1,088 bytes</span>
+                                </div>
+                                <div class="node-info-item">
+                                    <span class="node-info-label">Shared Secret</span>
+                                    <span class="node-info-value">32 bytes (256-bit)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title text-gradient">ML-DSA-44</div>
+                            <div class="card-subtitle">Digital Signature Standard (NIST FIPS 204)</div>
+                            <div class="node-divider"></div>
+                            <div class="node-info-grid">
+                                <div class="node-info-item">
+                                    <span class="node-info-label">Security Category</span>
+                                    <span class="node-info-value">NIST Level 2 (AES-128 equiv)</span>
+                                </div>
+                                <div class="node-info-item">
+                                    <span class="node-info-label">Public Key Size</span>
+                                    <span class="node-info-value">1,312 bytes</span>
+                                </div>
+                                <div class="node-info-item">
+                                    <span class="node-info-label">Signature Size</span>
+                                    <span class="node-info-value">2,420 bytes</span>
+                                </div>
+                                <div class="node-info-item">
+                                    <span class="node-info-label">Purpose</span>
+                                    <span class="node-info-value">Per-packet origin auth</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title text-gradient">HMAC-SHA-256 & HKDF</div>
+                            <div class="card-subtitle">Symmetric Integrity & Key Derivation</div>
+                            <div class="node-divider"></div>
+                            <div class="node-info-grid">
+                                <div class="node-info-item">
+                                    <span class="node-info-label">HKDF Salt</span>
+                                    <span class="node-info-value">pq-transport-salt</span>
+                                </div>
+                                <div class="node-info-item">
+                                    <span class="node-info-label">Heartbeat Key</span>
+                                    <span class="node-info-value">Derived per session</span>
+                                </div>
+                                <div class="node-info-item">
+                                    <span class="node-info-label">Monotonic Counter</span>
+                                    <span class="node-info-value">Replay prevention</span>
+                                </div>
+                                <div class="node-info-item">
+                                    <span class="node-info-label">Audit Log Hash</span>
+                                    <span class="node-info-value">SHA-256 Chain</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Breakdown & Stages Table -->
+                <div class="card">
+                    <div class="card-title">⏱ ML-KEM-768 Handshake Latency Breakdown (Backend Telemetry)</div>
+                    <div class="table-wrap mt-24">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Stage</th>
+                                    <th>Operation</th>
+                                    <th>Location</th>
+                                    <th>Avg Latency (ms)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Stage 1</td>
+                                    <td>Keypair Generation (generate_keypair)</td>
+                                    <td>Server</td>
+                                    <td id="stage-keygen">0.00 ms</td>
+                                </tr>
+                                <tr>
+                                    <td>Stage 2</td>
+                                    <td>Send Public Key (Framed Socket)</td>
+                                    <td>Server → Client</td>
+                                    <td id="stage-send-pk">0.00 ms</td>
+                                </tr>
+                                <tr>
+                                    <td>Stage 3</td>
+                                    <td>Receive Ciphertext (Framed Socket)</td>
+                                    <td>Client → Server</td>
+                                    <td id="stage-recv-ct">0.00 ms</td>
+                                </tr>
+                                <tr>
+                                    <td>Stage 4</td>
+                                    <td>Decapsulate Ciphertext (decrypt)</td>
+                                    <td>Server</td>
+                                    <td id="stage-decap">0.00 ms</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Visual Protocol Pipeline -->
+                <div class="card mb-24">
+                    <div class="card-title">🔄 Security Protocol Pipeline</div>
+                    <div class="card-subtitle">End-to-end post-quantum cryptographic security workflow</div>
+                    <div class="flow-steps mt-24" style="display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:center; padding:12px 0;">
+                        <div class="flow-step" style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); padding:16px; border-radius:10px; text-align:center; min-width:160px;">
+                            <div style="font-size:24px;">🔑</div>
+                            <div style="font-size:12px; font-weight:700; margin-top:6px;" class="text-gradient">KEY ESTABLISHMENT</div>
+                            <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">ML-KEM-768 Handshake</div>
+                        </div>
+                        <div style="color:var(--accent-cyan); font-weight:bold; font-size:18px;">→</div>
+                        <div class="flow-step" style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); padding:16px; border-radius:10px; text-align:center; min-width:160px;">
+                            <div style="font-size:24px;">✍️</div>
+                            <div style="font-size:12px; font-weight:700; margin-top:6px;" class="text-gradient">AUTHENTICATION</div>
+                            <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">ML-DSA-44 Signature</div>
+                        </div>
+                        <div style="color:var(--accent-cyan); font-weight:bold; font-size:18px;">→</div>
+                        <div class="flow-step" style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); padding:16px; border-radius:10px; text-align:center; min-width:160px;">
+                            <div style="font-size:24px;">🛡</div>
+                            <div style="font-size:12px; font-weight:700; margin-top:6px;" class="text-gradient">SECURE CHANNEL</div>
+                            <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">HMAC-SHA-256 Heartbeat</div>
+                        </div>
+                        <div style="color:var(--accent-cyan); font-weight:bold; font-size:18px;">→</div>
+                        <div class="flow-step" style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); padding:16px; border-radius:10px; text-align:center; min-width:160px;">
+                            <div style="font-size:24px;">▤</div>
+                            <div style="font-size:12px; font-weight:700; margin-top:6px;" class="text-gradient">INTEGRITY MONITORING</div>
+                            <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">SHA-256 Hash Chain</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Technical Explanation Card -->
+                <div class="card mb-24">
+                    <div class="card-title">💡 Technical Cryptographic Protections</div>
+                    <div class="grid-3 mt-16">
+                        <div>
+                            <strong style="font-size:13px; color:var(--accent-cyan);">Byzantine Fault Detection:</strong>
+                            <p style="font-size:12px; color:var(--text-secondary); margin-top:4px; line-height:1.5;">
+                                Every DATA packet includes an ML-DSA-44 lattice signature. If any payload byte is tampered with in transit, verification immediately fails and the server logs a Byzantine Fault.
+                            </p>
+                        </div>
+                        <div>
+                            <strong style="font-size:13px; color:var(--accent-cyan);">Replay Protection:</strong>
+                            <p style="font-size:12px; color:var(--text-secondary); margin-top:4px; line-height:1.5;">
+                                Heartbeats enforce strictly monotonic counter sequence checks combined with HMAC-SHA-256 validation. Replayed packets with stale counters are automatically discarded.
+                            </p>
+                        </div>
+                        <div>
+                            <strong style="font-size:13px; color:var(--accent-cyan);">PQC Key Derivation:</strong>
+                            <p style="font-size:12px; color:var(--text-secondary); margin-top:4px; line-height:1.5;">
+                                Session MAC keys are derived from ML-KEM-768 shared secrets using HKDF-SHA-256 with explicit domain separation salt (<code>pq-transport-salt</code>).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="/frontend/js/api.js"></script>
+    <script src="/frontend/js/nav.js"></script>
+    <script src="/frontend/js/security.js"></script>
+</body>
+</html>

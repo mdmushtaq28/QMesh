@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Topology — QuMesh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/css/qumesh.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div id="sidebar-container"></div>
+
+        <main class="main-content">
+            <div class="page-container">
+                <div id="header-container"></div>
+
+                <div class="grid-3 mb-24">
+                    <div class="card" style="grid-column: span 2;">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">◇ Live Mesh Network Topology</div>
+                                <div class="card-subtitle">Interactive node arrangement & connection links</div>
+                            </div>
+                            <button class="btn btn-ghost btn-sm" onclick="resetTopologyView()">Reset Layout</button>
+                        </div>
+                        
+                        <!-- SVG Interactive Canvas -->
+                        <div class="topology-canvas" id="topo-canvas">
+                            <svg id="topo-svg" width="100%" height="500px" style="background: transparent;">
+                                <defs>
+                                    <linearGradient id="link-grad-online" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#00f2fe" stop-opacity="0.6"/>
+                                        <stop offset="100%" stop-color="#22c55e" stop-opacity="0.6"/>
+                                    </linearGradient>
+                                    <linearGradient id="link-grad-connecting" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#00f2fe" stop-opacity="0.4"/>
+                                        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.4"/>
+                                    </linearGradient>
+                                    <linearGradient id="link-grad-offline" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.1"/>
+                                        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05"/>
+                                    </linearGradient>
+                                </defs>
+                                <g id="topo-links"></g>
+                                <g id="topo-nodes"></g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Node Detail Sidebar Card -->
+                    <div class="card" id="topo-detail-card">
+                        <div class="card-title">📍 Node Information</div>
+                        <div class="card-subtitle">Click a node on the canvas to inspect details</div>
+
+                        <div id="topo-detail-body" class="mt-24">
+                            <div class="state-empty" style="padding:20px 0;">
+                                <div class="state-icon" style="font-size:32px;">🖱️</div>
+                                <div class="state-desc">Select a node node to view configuration & security status.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="/frontend/js/api.js"></script>
+    <script src="/frontend/js/nav.js"></script>
+    <script src="/frontend/js/topology.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "framework": null,
+  "rewrites": [
+    { "source": "/", "destination": "/frontend/index.html" },
+    { "source": "/dashboard", "destination": "/frontend/index.html" },
+    { "source": "/about", "destination": "/frontend/about.html" },
+    { "source": "/comm", "destination": "/frontend/comm.html" },
+    { "source": "/nodes", "destination": "/frontend/nodes.html" },
+    { "source": "/security", "destination": "/frontend/security.html" },
+    { "source": "/topology", "destination": "/frontend/topology.html" },
+    { "source": "/fault-tolerance", "destination": "/frontend/fault-tolerance.html" },
+    { "source": "/attacks", "destination": "/frontend/attacks.html" },
+    { "source": "/audit", "destination": "/frontend/audit.html" },
+    { "source": "/settings", "destination": "/frontend/settings.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" }
+      ]
+    },
+    {
+      "source": "/frontend/css/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/frontend/js/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ]
+}

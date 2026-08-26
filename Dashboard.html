@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuMesh Dashboard — Quantum-Safe Fault-Tolerant IoT Mesh</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Share+Tech+Mono&family=Inter:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --panel-bg: rgba(16, 24, 48, 0.6);
+            --border-color: rgba(0, 242, 254, 0.15);
+            --text-primary: #f0f3fa;
+            --text-secondary: #8c9cb8;
+            --accent-cyan: #00f2fe;
+            --accent-violet: #b100ff;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-danger: #ef4444;
+            --glow-color: rgba(0, 242, 254, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(17, 24, 39, 0.8) 0, transparent 50%),
+                radial-gradient(at 50% 0%, rgba(139, 92, 246, 0.1) 0, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 242, 254, 0.05) 0, transparent 50%);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 24px;
+            overflow-x: hidden;
+        }
+
+        /* Reconnection Overlay */
+        #conn-status-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(11, 15, 25, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #conn-status-overlay.connected {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(0, 242, 254, 0.1);
+            border-top-color: var(--accent-cyan);
+            border-radius: 50%;
+            animation: spin 1s infinite linear;
+            margin-bottom: 24px;
+            box-shadow: 0 0 15px var(--glow-color);
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .overlay-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 24px;
+            letter-spacing: 1px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+        }
+
+        .overlay-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Main Grid Layout */
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 1200px) {
+            .dashboard-container {
+                grid-template-columns: 3fr 1fr;
+            }
+
+            .left-column {
+                display: flex;
+                flex-direction: column;
+                gap: 24px;
+            }
+        }
+
+        /* Header Styles */
+        header {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        @media (min-width: 768px) {
+            header {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
+
+        .brand-section h1 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 28px;
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-violet) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            text-shadow: 0 0 30px rgba(0, 242, 254, 0.15);
+        }
+
+        .brand-section p {
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-family: 'Share Tech Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .system-status-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--color-success);
+            padding: 8px 16px;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 14px;
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: 1px;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .system-status-pill.degraded {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.2);
+            color: var(--color-warning);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.1);
+        }
+
+        .system-status-pill.under-attack {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.2);
+            color: var(--color-danger);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.1);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: currentColor;
+            border-radius: 50%;
+            animation: pulse-dot 1.5s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0% {
+                transform: scale(0.9);
+                opacity: 0.6;
+            }
+
+            50% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(0.9);
+                opacity: 0.6;
+            }
+        }
+
+        /* Stat Cards Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1400px) {
+            .stats-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(0, 242, 254, 0.3);
+            box-shadow: 0 8px 30px rgba(0, 242, 254, 0.08);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+            transition: color 0.15s ease;
+        }
+
+        .stat-value.flash {
+            animation: text-flash 0.5s ease-out;
+        }
+
+        @keyframes text-flash {
+            0% {
+                color: var(--accent-cyan);
+                text-shadow: 0 0 10px var(--accent-cyan);
+            }
+
+            100% {
+                color: var(--text-primary);
+            }
+        }
+
+        .stat-card.reliability-green .stat-value {
+            color: var(--color-success);
+        }
+
+        .stat-card.reliability-yellow .stat-value {
+            color: var(--color-warning);
+        }
+
+        .stat-card.reliability-red .stat-value {
+            color: var(--color-danger);
+        }
+
+        /* Panel Common Styles */
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 12px;
+        }
+
+        .panel-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Swarm/Node Grid */
+        .node-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 576px) {
+            .node-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 992px) {
+            .node-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .node-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: all 0.4s ease;
+        }
+
+        .node-card.connected {
+            border-color: rgba(16, 185, 129, 0.2);
+            background: rgba(16, 185, 129, 0.02);
+        }
+
+        .node-card.degraded {
+            border-color: rgba(245, 158, 11, 0.2);
+            background: rgba(245, 158, 11, 0.02);
+        }
+
+        .node-card.partitioned {
+            border-color: rgba(239, 68, 68, 0.2);
+            background: rgba(239, 68, 68, 0.02);
+            opacity: 0.6;
+        }
+
+        .node-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .node-id {
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .node-status-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .node-status-badge.connected {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--color-success);
+        }
+
+        .node-status-badge.degraded {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--color-warning);
+        }
+
+        .node-status-badge.partitioned {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--color-danger);
+        }
+
+        .node-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            font-size: 11px;
+            background: rgba(0, 0, 0, 0.15);
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .node-stat-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .node-stat-lbl {
+            color: var(--text-secondary);
+            font-size: 9px;
+            text-transform: uppercase;
+        }
+
+        .node-stat-val {
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: bold;
+        }
+
+        /* Attack Panel Controls */
+        .attack-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .btn-attack {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 14px;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-attack:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-byzantine {
+            border-color: rgba(245, 158, 11, 0.3);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .btn-byzantine:hover {
+            background: rgba(245, 158, 11, 0.15);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.2);
+        }
+
+        .btn-forgery {
+            border-color: rgba(239, 68, 68, 0.3);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .btn-forgery:hover {
+            background: rgba(239, 68, 68, 0.15);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-partition {
+            border-color: rgba(139, 92, 246, 0.3);
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .btn-partition:hover {
+            background: rgba(139, 92, 246, 0.15);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.2);
+        }
+
+        .btn-attack:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Audit Log & Security Monitor */
+        .security-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 992px) {
+            .security-section {
+                grid-template-columns: 1fr 1.5fr;
+            }
+        }
+
+        .security-indicator-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .sec-lbl {
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .sec-val {
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .shield-icon {
+            font-size: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .shield-icon.pulse-green {
+            animation: shield-pulse 1s infinite alternate;
+        }
+
+        @keyframes shield-pulse {
+            0% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 2px var(--color-success));
+            }
+
+            100% {
+                transform: scale(1.15);
+                filter: drop-shadow(0 0 12px var(--color-success));
+            }
+        }
+
+        .event-ticker {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 12px;
+            height: 180px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .ticker-item {
+            padding: 8px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 3px solid var(--text-secondary);
+            animation: slide-in-top 0.3s ease;
+        }
+
+        .ticker-item.attack {
+            border-left-color: var(--color-danger);
+        }
+
+        .ticker-item.warning {
+            border-left-color: var(--color-warning);
+        }
+
+        .ticker-item.success {
+            border-left-color: var(--color-success);
+        }
+
+        @keyframes slide-in-top {
+            0% {
+                transform: translateY(-10px);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Audit Log List Table */
+        .audit-btn {
+            background: var(--accent-cyan);
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: #0b0f19;
+            font-weight: 700;
+            font-size: 12px;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+        }
+
+        .audit-btn:hover {
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
+            transform: scale(1.02);
+        }
+
+        .verification-status {
+            font-size: 11px;
+            font-weight: 600;
+            font-family: 'Share Tech Mono', monospace;
+            padding: 4px 10px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .verification-status.success {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--color-success);
+        }
+
+        .verification-status.failed {
+            display: inline-block;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--color-danger);
+        }
+
+        .audit-table-wrapper {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow-y: auto;
+            max-height: 380px;
+        }
+
+        .audit-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: left;
+        }
+
+        .audit-table th {
+            background: rgba(0, 0, 0, 0.4);
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .audit-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .audit-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .audit-seq {
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: bold;
+            color: var(--text-secondary);
+        }
+
+        .audit-type {
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .audit-type.byzantine {
+            color: var(--color-danger);
+        }
+
+        .audit-type.forged {
+            color: var(--color-danger);
+        }
+
+        .audit-type.partition {
+            color: var(--color-warning);
+        }
+
+        .audit-type.connected {
+            color: var(--color-success);
+        }
+
+        .audit-type.timeout {
+            color: var(--color-warning);
+        }
+
+        .audit-type.disconnected {
+            color: var(--text-secondary);
+        }
+
+        .audit-node {
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .audit-time {
+            color: var(--text-secondary);
+        }
+
+        .audit-hash {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--text-secondary);
+            opacity: 0.8;
+        }
+
+        /* Toasts Container */
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            background: rgba(16, 24, 48, 0.95);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            padding: 16px 20px;
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            backdrop-filter: blur(10px);
+            animation: slide-in-right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.3s ease;
+        }
+
+        .toast.hide {
+            transform: translateX(120%);
+            opacity: 0;
+        }
+
+        .toast-header {
+            font-family: 'Outfit', sans-serif;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .toast-header.info {
+            color: var(--accent-cyan);
+        }
+
+        .toast-header.warning {
+            color: var(--color-warning);
+        }
+
+        .toast-header.danger {
+            color: var(--color-danger);
+        }
+
+        .toast-header.success {
+            color: var(--color-success);
+        }
+
+        .toast-body {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        @keyframes slide-in-right {
+            0% {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Right Column layout */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* ══════════════════════════════════════════════
+           Node Swarm View — Device Management Styles
+           ══════════════════════════════════════════════ */
+
+        .nsv-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 12px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nsv-subtitle {
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .nsv-add-btn {
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.12) 0%, rgba(177, 0, 255, 0.12) 100%);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            color: var(--accent-cyan);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 8px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nsv-add-btn:hover {
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.22) 0%, rgba(177, 0, 255, 0.22) 100%);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .nsv-add-btn:active {
+            transform: translateY(0);
+        }
+
+        .nsv-add-btn:focus-visible {
+            outline: 2px solid var(--accent-cyan);
+            outline-offset: 2px;
+        }
+
+        .nsv-device-scroll {
+            max-height: 520px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .nsv-device-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .nsv-device-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .nsv-device-scroll::-webkit-scrollbar-thumb {
+            background: rgba(0, 242, 254, 0.15);
+            border-radius: 10px;
+        }
+
+        .nsv-device-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .nsv-device-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .nsv-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: all 0.35s ease;
+            position: relative;
+        }
+
+        .nsv-card:hover {
+            border-color: rgba(0, 242, 254, 0.2);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .nsv-card.online {
+            border-color: rgba(16, 185, 129, 0.25);
+            background: rgba(16, 185, 129, 0.02);
+        }
+
+        .nsv-card.offline {
+            border-color: rgba(255, 255, 255, 0.06);
+            opacity: 0.75;
+        }
+
+        .nsv-card.connecting {
+            border-color: rgba(245, 158, 11, 0.25);
+            background: rgba(245, 158, 11, 0.02);
+        }
+
+        .nsv-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nsv-device-name {
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nsv-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .nsv-status-dot.online {
+            background: var(--color-success);
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+            animation: nsv-pulse 2s infinite;
+        }
+
+        .nsv-status-dot.offline {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .nsv-status-dot.connecting {
+            background: var(--color-warning);
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+            animation: nsv-pulse 1.2s infinite;
+        }
+
+        @keyframes nsv-pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(0.85);
+            }
+        }
+
+        .nsv-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .nsv-badge.online {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--color-success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .nsv-badge.offline {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .nsv-badge.connecting {
+            background: rgba(245, 158, 11, 0.12);
+            color: var(--color-warning);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .nsv-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 16px;
+            font-size: 12px;
+        }
+
+        .nsv-info-row {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .nsv-info-label {
+            color: var(--text-secondary);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nsv-info-value {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            color: var(--text-primary);
+        }
+
+        .nsv-card-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nsv-live-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.18);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 11px;
+        }
+
+        .nsv-live-stat-label {
+            color: var(--text-secondary);
+            font-size: 9px;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .nsv-live-stat-value {
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: bold;
+        }
+
+        .nsv-card-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .nsv-btn-sm {
+            font-family: 'Outfit', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .nsv-btn-remove {
+            background: rgba(239, 68, 68, 0.08);
+            color: var(--color-danger);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .nsv-btn-remove:hover {
+            background: rgba(239, 68, 68, 0.18);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.15);
+        }
+
+        /* Empty State */
+        .nsv-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 20px;
+            text-align: center;
+            gap: 16px;
+        }
+
+        .nsv-empty-icon {
+            font-size: 40px;
+            opacity: 0.4;
+            line-height: 1;
+        }
+
+        .nsv-empty-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--text-primary);
+        }
+
+        .nsv-empty-desc {
+            color: var(--text-secondary);
+            font-size: 13px;
+            max-width: 320px;
+            line-height: 1.5;
+        }
+
+        .nsv-empty-btn {
+            margin-top: 4px;
+        }
+
+        /* Loading skeleton */
+        .nsv-skeleton {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 767px) {
+            .nsv-skeleton {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .nsv-skeleton-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 20px;
+            height: 180px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nsv-skeleton-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 30%, rgba(255, 255, 255, 0.03) 50%, transparent 70%);
+            animation: nsv-shimmer 1.5s infinite;
+        }
+
+        @keyframes nsv-shimmer {
+            0% {
+                transform: translateX(-50%);
+            }
+
+            100% {
+                transform: translateX(50%);
+            }
+        }
+
+        /* Error state */
+        .nsv-error {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+            gap: 12px;
+        }
+
+        .nsv-error-msg {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .nsv-btn-retry {
+            background: rgba(0, 242, 254, 0.08);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            color: var(--accent-cyan);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 12px;
+            padding: 6px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nsv-btn-retry:hover {
+            background: rgba(0, 242, 254, 0.18);
+        }
+
+        /* Modal overlay */
+        .nsv-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 9998;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: nsv-fade-in 0.2s ease;
+        }
+
+        @keyframes nsv-fade-in {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .nsv-modal {
+            background: #0f1629;
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 28px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(0, 242, 254, 0.05);
+            animation: nsv-modal-in 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes nsv-modal-in {
+            from {
+                transform: translateY(20px) scale(0.97);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .nsv-modal-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 20px;
+            margin-bottom: 4px;
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-violet) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nsv-modal-subtitle {
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin-bottom: 24px;
+        }
+
+        .nsv-form-group {
+            margin-bottom: 16px;
+        }
+
+        .nsv-form-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .nsv-form-input,
+        .nsv-form-select {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .nsv-form-input:focus,
+        .nsv-form-select:focus {
+            border-color: rgba(0, 242, 254, 0.4);
+            box-shadow: 0 0 12px rgba(0, 242, 254, 0.08);
+        }
+
+        .nsv-form-input.invalid,
+        .nsv-form-select.invalid {
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        .nsv-form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238c9cb8' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+
+        .nsv-form-select option {
+            background: #0f1629;
+            color: var(--text-primary);
+        }
+
+        .nsv-form-error {
+            font-size: 11px;
+            color: var(--color-danger);
+            margin-top: 4px;
+            min-height: 16px;
+        }
+
+        .nsv-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .nsv-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .nsv-btn-cancel {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 9px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nsv-btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .nsv-btn-submit {
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.2) 0%, rgba(177, 0, 255, 0.2) 100%);
+            border: 1px solid rgba(0, 242, 254, 0.35);
+            color: var(--accent-cyan);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 9px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nsv-btn-submit:hover {
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .nsv-btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Confirm dialog */
+        .nsv-confirm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: nsv-fade-in 0.2s ease;
+        }
+
+        .nsv-confirm-box {
+            background: #0f1629;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .nsv-confirm-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .nsv-confirm-msg {
+            color: var(--text-secondary);
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .nsv-confirm-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .nsv-btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--color-danger);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 9px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nsv-btn-danger:hover {
+            background: rgba(239, 68, 68, 0.25);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Connection Status Overlay -->
+    <div id="conn-status-overlay">
+        <div class="spinner"></div>
+        <div class="overlay-title">Connecting to QuMesh Swarm...</div>
+        <div class="overlay-subtitle">Establishing secure link with local backend on port 8000</div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container"></div>
+
+    <div class="dashboard-container">
+
+        <!-- Left Column: Header, Stats, NodesSwarm, Security metrics -->
+        <div class="left-column">
+
+            <!-- Header -->
+            <header>
+                <div class="brand-section">
+                    <h1>QuMesh — Quantum-Safe Fault-Tolerant IoT Mesh</h1>
+                    <p>ML-KEM-768 + ML-DSA-44 — post-quantum secured</p>
+                </div>
+                <div class="system-status-pill" id="swarm-status-pill">
+                    <div class="status-dot"></div>
+                    <span id="swarm-status-text">HEALTHY</span>
+                </div>
+            </header>
+
+            <!-- Stat Cards -->
+            <div class="stats-grid">
+
+                <div class="stat-card" id="reliability-card">
+                    <div class="stat-label">Reliability</div>
+                    <div class="stat-value" id="val-reliability">100.0%</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Packets Sent</div>
+                    <div class="stat-value" id="val-sent">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Packets Received</div>
+                    <div class="stat-value" id="val-received">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Packets Lost</div>
+                    <div class="stat-value" id="val-lost">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Erasure Recoveries</div>
+                    <div class="stat-value" id="val-erasure">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Avg KEM Handshake</div>
+                    <div class="stat-value" id="val-kem-latency">0 ms</div>
+                </div>
+
+            </div>
+
+            <!-- Node Swarm View — Device Management -->
+            <div class="panel">
+                <div class="nsv-header">
+                    <div>
+                        <div class="panel-title">🌐 Node Swarm View</div>
+                        <div class="nsv-subtitle">Connected devices and mesh node status</div>
+                    </div>
+                    <button class="nsv-add-btn" onclick="openAddDeviceModal()" aria-label="Add new device">
+                        <span>＋</span> Add Device
+                    </button>
+                </div>
+                <div id="nsv-content">
+                    <!-- Loading skeleton shown initially -->
+                    <div class="nsv-skeleton">
+                        <div class="nsv-skeleton-card"></div>
+                        <div class="nsv-skeleton-card"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Device Modal -->
+            <div id="nsv-modal-overlay" class="nsv-modal-overlay" style="display:none"
+                onclick="if(event.target===this)closeAddDeviceModal()">
+                <div class="nsv-modal" role="dialog" aria-labelledby="nsv-modal-title">
+                    <div class="nsv-modal-title" id="nsv-modal-title">Add Device</div>
+                    <div class="nsv-modal-subtitle">Register a new node in the QuMesh swarm.</div>
+
+                    <div class="nsv-form-group">
+                        <label class="nsv-form-label" for="nsv-f-name">Device Name</label>
+                        <input class="nsv-form-input" id="nsv-f-name" type="text" placeholder="ESP32-NODE-04"
+                            autocomplete="off">
+                        <div class="nsv-form-error" id="nsv-e-name"></div>
+                    </div>
+
+                    <div class="nsv-form-row">
+                        <div class="nsv-form-group">
+                            <label class="nsv-form-label" for="nsv-f-ip">IP Address</label>
+                            <input class="nsv-form-input" id="nsv-f-ip" type="text" placeholder="192.168.1.104"
+                                autocomplete="off">
+                            <div class="nsv-form-error" id="nsv-e-ip"></div>
+                        </div>
+                        <div class="nsv-form-group">
+                            <label class="nsv-form-label" for="nsv-f-port">Port</label>
+                            <input class="nsv-form-input" id="nsv-f-port" type="text" placeholder="9999" value="9999"
+                                autocomplete="off">
+                            <div class="nsv-form-error" id="nsv-e-port"></div>
+                        </div>
+                    </div>
+
+                    <div class="nsv-form-row">
+                        <div class="nsv-form-group">
+                            <label class="nsv-form-label" for="nsv-f-type">Device Type</label>
+                            <select class="nsv-form-select" id="nsv-f-type">
+                                <option value="ESP32">ESP32</option>
+                                <option value="ESP8266">ESP8266</option>
+                                <option value="Raspberry Pi">Raspberry Pi</option>
+                                <option value="Arduino">Arduino</option>
+                                <option value="Custom">Custom</option>
+                            </select>
+                            <div class="nsv-form-error" id="nsv-e-type"></div>
+                        </div>
+                        <div class="nsv-form-group">
+                            <label class="nsv-form-label" for="nsv-f-role">Role</label>
+                            <select class="nsv-form-select" id="nsv-f-role">
+                                <option value="Client">Client</option>
+                                <option value="Relay">Relay</option>
+                                <option value="Gateway">Gateway</option>
+                                <option value="Sensor">Sensor</option>
+                            </select>
+                            <div class="nsv-form-error" id="nsv-e-role"></div>
+                        </div>
+                    </div>
+
+                    <div class="nsv-modal-actions">
+                        <button class="nsv-btn-cancel" onclick="closeAddDeviceModal()">Cancel</button>
+                        <button class="nsv-btn-submit" id="nsv-submit-btn" onclick="nsvAddDevice()">Add Device</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delete Confirmation -->
+            <div id="nsv-confirm-overlay" class="nsv-confirm-overlay" style="display:none">
+                <div class="nsv-confirm-box">
+                    <div class="nsv-confirm-title">Remove Device</div>
+                    <div class="nsv-confirm-msg" id="nsv-confirm-msg">Remove this device from the registry?</div>
+                    <div class="nsv-confirm-actions">
+                        <button class="nsv-btn-cancel" onclick="nsvCloseConfirm()">Cancel</button>
+                        <button class="nsv-btn-danger" id="nsv-confirm-btn" onclick="nsvDoRemove()">Remove</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security indicators and ticker -->
+            <div class="security-section">
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">🛡️ Security Metrics</div>
+                    </div>
+
+                    <div class="security-indicator-card">
+                        <div>
+                            <div class="sec-lbl">Byzantine Detections</div>
+                            <div style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">Verify Failure
+                                Rate</div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span class="sec-val" id="val-byzantine-detected">0 / 0</span>
+                            <span class="shield-icon" id="byz-shield-icon">🛡️</span>
+                        </div>
+                    </div>
+
+                    <div class="security-indicator-card" id="forged-indicator-card">
+                        <div>
+                            <div class="sec-lbl">Forged Heartbeats</div>
+                            <div style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">Rejected / Sent
+                                / Accepted</div>
+                        </div>
+                        <span class="sec-val" id="val-forged-heartbeats">0 / 0 / 0</span>
+                    </div>
+
+                    <div class="security-indicator-card">
+                        <div>
+                            <div class="sec-lbl">Avg Sig Verification</div>
+                            <div style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">ML-DSA-44
+                                performance</div>
+                        </div>
+                        <span class="sec-val" id="val-verify-latency">0 ms</span>
+                    </div>
+
+                </div>
+
+                <!-- Event Ticker -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">⚠️ Live Swarm Incidents</div>
+                    </div>
+                    <div class="event-ticker" id="live-incident-ticker">
+                        <div style="color: var(--text-secondary); text-align: center; padding-top: 50px;">
+                            Listening for security incidents...
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right Column: Attack Controls, Cryptographic Audit Log -->
+        <div class="right-column">
+
+            <!-- Attack Injector Controls -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">🔥 Live Attack Simulator</div>
+                </div>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
+                    Simulate real adversaries attempting to disrupt the mesh swarm. The fault-tolerant layer will
+                    auto-recover.
+                </p>
+                <div class="attack-grid">
+                    <button class="btn-attack btn-byzantine" onclick="triggerAttack('byzantine')">
+                        <span>⚡</span> Inject Byzantine Packet
+                    </button>
+                    <button class="btn-attack btn-forgery" onclick="triggerAttack('forged_heartbeat')">
+                        <span>🔁</span> Replay Forged Heartbeat
+                    </button>
+                    <button class="btn-attack btn-partition" onclick="triggerAttack('partition')">
+                        <span>🔌</span> Simulate Partition
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cryptographic Audit Log -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">⛓️ Cryptographic Audit Log</div>
+                    <button class="audit-btn" onclick="verifyAuditChain()">Verify Chain Integrity ✅</button>
+                </div>
+                <div style="margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+                    <span style="font-size: 11px; color: var(--text-secondary);">Tamper-evident SHA-256 Chain</span>
+                    <span id="verification-status-badge" class="verification-status">Verified</span>
+                </div>
+
+                <div class="audit-table-wrapper">
+                    <table class="audit-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 10%">Seq</th>
+                                <th style="width: 40%">Event</th>
+                                <th style="width: 30%">Node</th>
+                                <th style="width: 20%">Hash</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-log-rows">
+                            <tr>
+                                <td colspan="4"
+                                    style="color: var(--text-secondary); text-align: center; padding: 20px;">
+                                    Audit chain empty.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SHA-256 verification and Frontend Logic -->
+    <script>
+        const API_BASE = window.location.origin.startsWith('http') ? window.location.origin : "http://127.0.0.1:8000";
+        let isBackendConnected = false;
+        let lastMetrics = {};
+        let auditLog = [];
+        let nodesState = {}; // cache node states for delta toast detection
+
+        // Helpers
+        function formatLatency(val) {
+            if (!val) return "0.000 ms";
+            return `${parseFloat(val).toFixed(3)} ms`;
+        }
+
+        // Flash elements on updates
+        function flashElement(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.remove('flash');
+                void el.offsetWidth; // trigger reflow
+                el.classList.add('flash');
+            }
+        }
+
+        // Custom Toast System
+        function showToast(title, message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+
+            toast.innerHTML = `
+                <div class="toast-header ${type}">
+                    <span>${type === 'danger' ? '🚨' : type === 'warning' ? '⚠️' : type === 'success' ? '✅' : 'ℹ️'} ${title}</span>
+                    <span style="cursor: pointer; opacity: 0.5; font-size: 10px;" onclick="this.parentElement.parentElement.remove()">✕</span>
+                </div>
+                <div class="toast-body">${message}</div>
+            `;
+
+            container.appendChild(toast);
+
+            // Auto remove after 5s
+            setTimeout(() => {
+                toast.classList.add('hide');
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        // Trigger Attack Request
+        function triggerAttack(type) {
+            const btnMap = {
+                byzantine: document.querySelector('.btn-byzantine'),
+                forged_heartbeat: document.querySelector('.btn-forgery'),
+                partition: document.querySelector('.btn-partition')
+            };
+            const btn = btnMap[type];
+            if (btn) btn.disabled = true;
+
+            fetch(`${API_BASE}/attack`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type })
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error("HTTP error " + res.status);
+                    return res.json();
+                })
+                .then(data => {
+                    showToast("Attack Dispatched", data.message, "warning");
+                })
+                .catch(err => {
+                    showToast("Dispatch Failed", "Could not send attack request: " + err.message, "danger");
+                })
+                .finally(() => {
+                    if (btn) {
+                        setTimeout(() => btn.disabled = false, 1500);
+                    }
+                });
+        }
+
+        // Cryptographic Hash Verification
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function verifyAuditChain() {
+            const badge = document.getElementById('verification-status-badge');
+            if (auditLog.length === 0) {
+                badge.innerText = "No Logs";
+                badge.className = "verification-status failed";
+                showToast("Integrity Check", "No audit events available for verification.", "warning");
+                return;
+            }
+
+            try {
+                let prevHash = "0";
+                let chainValid = true;
+
+                for (let i = 0; i < auditLog.length; i++) {
+                    const entry = auditLog[i];
+                    const rec = entry.record;
+
+                    // Match Python's exact json.dumps(record, sort_keys=True, separators=(',', ':'))
+                    // Keys in alphabet order: event_type, node_addr, seq, timestamp
+                    const recordJson = JSON.stringify({
+                        event_type: rec.event_type,
+                        node_addr: rec.node_addr,
+                        seq: rec.seq,
+                        timestamp: rec.timestamp
+                    });
+
+                    const dataToHash = prevHash + recordJson;
+                    const calculatedHash = await sha256(dataToHash);
+
+                    if (calculatedHash !== entry.hash) {
+                        chainValid = false;
+                        console.error(`Hash mismatch at seq ${rec.seq}. Expected: ${entry.hash}, Recomputed: ${calculatedHash}`);
+                        break;
+                    }
+                    prevHash = entry.hash;
+                }
+
+                if (chainValid) {
+                    badge.innerText = `${auditLog.length} Events Verified ✅`;
+                    badge.className = "verification-status success";
+                    showToast("Chain Verified", `All ${auditLog.length} events verified. Cryptographic proof intact.`, "success");
+                } else {
+                    badge.innerText = "CHAIN CORRUPTED ❌";
+                    badge.className = "verification-status failed";
+                    showToast("Security Alert", "Audit log hash chain validation failed! Log tampering detected.", "danger");
+                }
+            } catch (err) {
+                badge.innerText = "Error ❌";
+                badge.className = "verification-status failed";
+                showToast("Verification Error", err.message, "danger");
+            }
+        }
+
+        // Live Poll Loop
+        let isPollingInProgress = false;
+        async function pollState() {
+            if (isPollingInProgress) return;
+            isPollingInProgress = true;
+            try {
+                const metricsRes = await fetch(`${API_BASE}/metrics`);
+                if (!metricsRes.ok) throw new Error("Server metrics unavailable");
+                const data = await metricsRes.json();
+
+                // Success, remove overlay
+                const overlay = document.getElementById('conn-status-overlay');
+                if (overlay) overlay.classList.add('connected');
+                isBackendConnected = true;
+                updateUI(data);
+
+                // Fetch Audit Log
+                try {
+                    const auditRes = await fetch(`${API_BASE}/audit_log`);
+                    if (auditRes.ok) {
+                        const auditData = await auditRes.json();
+                        if (JSON.stringify(auditLog) !== JSON.stringify(auditData)) {
+                            auditLog = auditData;
+                            updateAuditLogUI(auditData);
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Failed to fetch audit log:", e.message);
+                }
+
+            } catch (err) {
+                const overlay = document.getElementById('conn-status-overlay');
+                if (overlay) overlay.classList.remove('connected');
+                isBackendConnected = false;
+                console.warn("Polling failed, retrying:", err.message);
+            } finally {
+                isPollingInProgress = false;
+            }
+        }
+
+        // Render functions
+        function updateUI(data) {
+            // Stats updates
+            const sent = data.sent || 0;
+            const received = data.received || 0;
+            const lost = data.lost || 0;
+            const erasure = data.erasure_recoveries || 0;
+
+            // Compute Reliability
+            const relTotal = received + lost;
+            const reliability = relTotal > 0 ? (received / relTotal * 100) : 100.0;
+
+            // Average Latency KEM
+            const kem_avg = data.kem_handshake_ms && data.kem_handshake_ms.length > 0
+                ? (data.kem_handshake_ms.reduce((a, b) => a + b, 0) / data.kem_handshake_ms.length)
+                : 0.0;
+
+            const verify_avg = data.verify_times && data.verify_times.length > 0
+                ? (data.verify_times.reduce((a, b) => a + b, 0) / data.verify_times.length)
+                : 0.0;
+
+            // Render stats
+            const relText = `${reliability.toFixed(1)}%`;
+            if (document.getElementById('val-reliability').innerText !== relText) {
+                document.getElementById('val-reliability').innerText = relText;
+                flashElement('val-reliability');
+
+                // Color reliability card dynamically
+                const relCard = document.getElementById('reliability-card');
+                relCard.className = "stat-card";
+                if (reliability >= 95.0) relCard.classList.add('reliability-green');
+                else if (reliability >= 80.0) relCard.classList.add('reliability-yellow');
+                else relCard.classList.add('reliability-red');
+            }
+
+            if (document.getElementById('val-sent').innerText !== String(sent)) {
+                document.getElementById('val-sent').innerText = sent;
+                flashElement('val-sent');
+            }
+            if (document.getElementById('val-received').innerText !== String(received)) {
+                document.getElementById('val-received').innerText = received;
+                flashElement('val-received');
+            }
+            if (document.getElementById('val-lost').innerText !== String(lost)) {
+                document.getElementById('val-lost').innerText = lost;
+                flashElement('val-lost');
+            }
+            if (document.getElementById('val-erasure').innerText !== String(erasure)) {
+                document.getElementById('val-erasure').innerText = erasure;
+                flashElement('val-erasure');
+            }
+            const kemText = formatLatency(kem_avg);
+            if (document.getElementById('val-kem-latency').innerText !== kemText) {
+                document.getElementById('val-kem-latency').innerText = kemText;
+                flashElement('val-kem-latency');
+            }
+
+            // Swarm state calculation
+            const statusPill = document.getElementById('swarm-status-pill');
+            const statusText = document.getElementById('swarm-status-text');
+
+            // Check attacks or degradation
+            const byz_det = data.byzantine_detected || 0;
+            const forged_rej = data.forged_rejected || 0;
+            const forged_acc = data.accepted_forgeries || 0;
+
+            // Check delta in recent Byzantine detection
+            let isUnderAttack = (data.byzantine_injected > (lastMetrics.byzantine_injected || 0)) ||
+                (data.forged_sent > (lastMetrics.forged_sent || 0)) ||
+                (forged_acc > 0);
+
+            let isDegraded = data.nodes && data.nodes.some(n => n.status !== 'connected');
+
+            statusPill.className = "system-status-pill";
+            if (isUnderAttack) {
+                statusPill.classList.add('under-attack');
+                statusText.innerText = "UNDER ATTACK";
+            } else if (isDegraded || reliability < 95.0) {
+                statusPill.classList.add('degraded');
+                statusText.innerText = "DEGRADED";
+            } else {
+                statusText.innerText = "HEALTHY";
+            }
+
+            // Byzantine stats
+            const byz_txt = `${byz_det} / ${data.byzantine_injected || 0}`;
+            document.getElementById('val-byzantine-detected').innerText = byz_txt;
+
+            const shield = document.getElementById('byz-shield-icon');
+            if (byz_det > (lastMetrics.byzantine_detected || 0)) {
+                shield.classList.add('pulse-green');
+                flashElement('val-byzantine-detected');
+                setTimeout(() => shield.classList.remove('pulse-green'), 2500);
+            }
+
+            // Forged heartbeats
+            const forged_txt = `${forged_rej} / ${data.forged_sent || 0} / ${forged_acc}`;
+            document.getElementById('val-forged-heartbeats').innerText = forged_txt;
+
+            const forgedCard = document.getElementById('forged-indicator-card');
+            if (forged_acc > 0) {
+                forgedCard.style.borderColor = 'var(--color-danger)';
+                forgedCard.style.background = 'rgba(239, 68, 68, 0.05)';
+            } else {
+                forgedCard.style.borderColor = '';
+                forgedCard.style.background = '';
+            }
+
+            // Sig verification latency
+            document.getElementById('val-verify-latency').innerText = formatLatency(verify_avg);
+
+            // Render Nodes Grid
+            renderNodesSwarm(data.nodes || []);
+
+            lastMetrics = data;
+        }
+
+        function renderNodesSwarm(nodes) {
+            const container = document.getElementById('nodes-swarm-container');
+            if (!container) return;
+            if (nodes.length === 0) {
+                container.innerHTML = `
+                    <div style="color: var(--text-secondary); text-align: center; grid-column: 1/-1; padding: 20px;">
+                        Waiting for clients to initiate PQ handshake...
+                    </div>`;
+                return;
+            }
+
+            let html = "";
+            nodes.forEach(n => {
+                // Detect node state transition
+                const prev = nodesState[n.id];
+                if (prev && prev !== n.status) {
+                    if (n.status === 'partitioned') {
+                        showToast("Swarm Partition", `Node ${n.id} has timed out. Link severed.`, "danger");
+                    } else if (n.status === 'degraded') {
+                        showToast("Signal Degraded", `Node ${n.id} reports packet loss or signing errors.`, "warning");
+                    } else if (n.status === 'connected') {
+                        showToast("Link Restored", `Node ${n.id} completed post-quantum re-handshake.`, "success");
+                    }
+                }
+                nodesState[n.id] = n.status;
+
+                html += `
+                    <div class="node-card ${n.status}">
+                        <div class="node-meta">
+                            <span class="node-id">📍 ${n.id}</span>
+                            <span class="node-status-badge ${n.status}">
+                                <div class="status-dot"></div> ${n.status}
+                            </span>
+                        </div>
+                        <div class="node-stats">
+                            <div class="node-stat-col">
+                                <span class="node-stat-lbl">Sent</span>
+                                <span class="node-stat-val">${n.sent}</span>
+                            </div>
+                            <div class="node-stat-col">
+                                <span class="node-stat-lbl">Recv</span>
+                                <span class="node-stat-val">${n.received}</span>
+                            </div>
+                            <div class="node-stat-col" style="color: ${n.tampered > 0 ? 'var(--color-danger)' : 'inherit'}">
+                                <span class="node-stat-lbl">Tampered</span>
+                                <span class="node-stat-val">${n.tampered}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function updateAuditLogUI(log) {
+            const container = document.getElementById('audit-log-rows');
+            const ticker = document.getElementById('live-incident-ticker');
+
+            if (log.length === 0) {
+                container.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="color: var(--text-secondary); text-align: center; padding: 20px;">
+                            Audit chain empty.
+                        </td>
+                    </tr>`;
+                ticker.innerHTML = `
+                    <div style="color: var(--text-secondary); text-align: center; padding-top: 50px;">
+                        Listening for security incidents...
+                    </div>`;
+                return;
+            }
+
+            // Render scrolling table (reversed order - newest first)
+            let html = "";
+            let reverseLog = [...log].reverse();
+            reverseLog.forEach(entry => {
+                const rec = entry.record;
+                const shortHash = entry.hash ? entry.hash.substring(0, 10) + "..." : "n/a";
+                const eventClass = rec.event_type.includes("byzantine") || rec.event_type.includes("forged") ? "byzantine" :
+                    rec.event_type.includes("partition") || rec.event_type.includes("timeout") ? "partition" :
+                        rec.event_type.includes("connected") ? "connected" : "disconnected";
+
+                html += `
+                    <tr>
+                        <td class="audit-seq">#${rec.seq}</td>
+                        <td class="audit-type ${eventClass}">${rec.event_type.replace('_', ' ')}</td>
+                        <td class="audit-node">${rec.node_addr}</td>
+                        <td class="audit-hash" title="${entry.hash}">${shortHash}</td>
+                    </tr>
+                `;
+            });
+            container.innerHTML = html;
+
+            // Render live events ticker (last 10 security/warning events)
+            let tickerHtml = "";
+            let securityIncidents = log.filter(e =>
+                e.record.event_type.includes("byzantine") ||
+                e.record.event_type.includes("forged") ||
+                e.record.event_type.includes("timeout") ||
+                e.record.event_type.includes("partition") ||
+                e.record.event_type.includes("recoveries")
+            ).slice(-10).reverse();
+
+            if (securityIncidents.length === 0) {
+                tickerHtml = `
+                    <div style="color: var(--text-secondary); text-align: center; padding-top: 50px;">
+                        No incidents recorded. System stable.
+                    </div>`;
+            } else {
+                securityIncidents.forEach(e => {
+                    const rec = e.record;
+                    let type = "info";
+                    let emoji = "ℹ️";
+
+                    if (rec.event_type.includes("byzantine")) {
+                        type = "danger";
+                        emoji = "🛡️ Byzantine Packet Detected";
+                    } else if (rec.event_type.includes("forged")) {
+                        type = "danger";
+                        emoji = "🚫 Forged Heartbeat Rejected";
+                    } else if (rec.event_type.includes("timeout") || rec.event_type.includes("partition")) {
+                        type = "warning";
+                        emoji = "🔌 Link/Heartbeat Timeout";
+                    } else if (rec.event_type.includes("recoveries")) {
+                        type = "success";
+                        emoji = "🔧 Erasure Code Recovered";
+                    }
+
+                    tickerHtml += `
+                        <div class="ticker-item ${type}">
+                            <strong>${emoji}</strong>
+                            <div style="color: var(--text-secondary); margin-top: 4px; font-size: 10px;">
+                                Node: ${rec.node_addr} | Time: ${rec.timestamp}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            ticker.innerHTML = tickerHtml;
+        }
+
+        // Initialize Poll Loop (1500ms)
+        setInterval(pollState, 1500);
+        pollState(); // initial poll
+
+        // ══════════════════════════════════════════════
+        //  Node Swarm View — Device Management Logic
+        // ══════════════════════════════════════════════
+
+        let nsvDevices = [];
+        let nsvLoaded = false;
+        let nsvError = false;
+        let nsvPendingRemoveId = null;
+
+        // ── Load devices from API ────────────────────
+        function nsvLoadDevices() {
+            return fetch(`${API_BASE}/api/devices`)
+                .then(res => {
+                    if (!res.ok) throw new Error('Device API unavailable');
+                    return res.json();
+                })
+                .then(data => {
+                    nsvError = false;
+                    nsvLoaded = true;
+                    const newDevices = data.devices || [];
+                    // Only re-render if data changed
+                    if (JSON.stringify(nsvDevices) !== JSON.stringify(newDevices)) {
+                        nsvDevices = newDevices;
+                        nsvRenderDevices();
+                    }
+                })
+                .catch(() => {
+                    if (!nsvLoaded) {
+                        nsvError = true;
+                        nsvRenderDevices();
+                    }
+                });
+        }
+
+        // ── Render device cards ───────────────────────
+        function nsvRenderDevices() {
+            const container = document.getElementById('nsv-content');
+            if (!container) return;
+
+            // Error state
+            if (nsvError && !nsvLoaded) {
+                container.innerHTML = `
+                    <div class="nsv-error">
+                        <div class="nsv-error-msg">Unable to load node information.</div>
+                        <button class="nsv-btn-retry" onclick="nsvLoadDevices()">Retry</button>
+                    </div>`;
+                return;
+            }
+
+            // Empty state
+            if (nsvDevices.length === 0) {
+                container.innerHTML = `
+                    <div class="nsv-empty">
+                        <div class="nsv-empty-icon">◈</div>
+                        <div class="nsv-empty-title">No Devices Yet</div>
+                        <div class="nsv-empty-desc">Add an ESP32/client node to begin monitoring the QuMesh swarm.</div>
+                        <button class="nsv-add-btn nsv-empty-btn" onclick="openAddDeviceModal()">
+                            <span>＋</span> Add Device
+                        </button>
+                    </div>`;
+                return;
+            }
+
+            // Device cards
+            let html = '<div class="nsv-device-scroll"><div class="nsv-device-grid">';
+            nsvDevices.forEach(dev => {
+                html += nsvRenderCard(dev);
+            });
+            html += '</div></div>';
+            container.innerHTML = html;
+        }
+
+        // ── Single card renderer ──────────────────────
+        function nsvRenderCard(dev) {
+            const status = dev.status || 'offline';
+            const statusLabel = status.toUpperCase();
+
+            // Time ago calculation for last_seen
+            let lastSeenText = 'N/A';
+            if (dev.last_seen) {
+                const secsAgo = Math.max(0, Math.floor(Date.now() / 1000 - dev.last_seen));
+                if (secsAgo < 60) lastSeenText = `${secsAgo} sec ago`;
+                else if (secsAgo < 3600) lastSeenText = `${Math.floor(secsAgo / 60)} min ago`;
+                else lastSeenText = `${Math.floor(secsAgo / 3600)}h ago`;
+            }
+
+            const handshake = dev.handshake_status || 'N/A';
+            const pqAlgo = dev.pq_algorithm || 'ML-KEM-768';
+            const sigAlgo = dev.signature_algorithm || 'ML-DSA-44';
+
+            // Live stats — only show if device has live data
+            const hasLive = dev.live_sent > 0 || dev.live_received > 0 || dev.live_tampered > 0;
+
+            let liveStatsHtml = '';
+            if (hasLive || status === 'online' || status === 'connecting') {
+                liveStatsHtml = `
+                    <div class="nsv-live-stats">
+                        <div>
+                            <span class="nsv-live-stat-label">Sent</span>
+                            <span class="nsv-live-stat-value">${dev.live_sent || 0}</span>
+                        </div>
+                        <div>
+                            <span class="nsv-live-stat-label">Recv</span>
+                            <span class="nsv-live-stat-value">${dev.live_received || 0}</span>
+                        </div>
+                        <div style="color: ${dev.live_tampered > 0 ? 'var(--color-danger)' : 'inherit'}">
+                            <span class="nsv-live-stat-label">Tampered</span>
+                            <span class="nsv-live-stat-value">${dev.live_tampered || 0}</span>
+                        </div>
+                    </div>`;
+            }
+
+            const safeName = (dev.name || 'Unknown').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const safeId = (dev.id || '').replace(/'/g, '\'');
+
+            return `
+                <div class="nsv-card ${status}">
+                    <div class="nsv-card-top">
+                        <div class="nsv-device-name">
+                            <span class="nsv-status-dot ${status}"></span>
+                            ${safeName}
+                        </div>
+                        <span class="nsv-badge ${status}">${statusLabel}</span>
+                    </div>
+
+                    <div class="nsv-info-grid">
+                        <div class="nsv-info-row">
+                            <span class="nsv-info-label">IP Address</span>
+                            <span class="nsv-info-value">${dev.ip || 'N/A'}</span>
+                        </div>
+                        <div class="nsv-info-row">
+                            <span class="nsv-info-label">Port</span>
+                            <span class="nsv-info-value">${dev.port || 'N/A'}</span>
+                        </div>
+                        <div class="nsv-info-row">
+                            <span class="nsv-info-label">Device Type</span>
+                            <span class="nsv-info-value">${dev.type || 'N/A'}</span>
+                        </div>
+                        <div class="nsv-info-row">
+                            <span class="nsv-info-label">Role</span>
+                            <span class="nsv-info-value">${dev.role || 'N/A'}</span>
+                        </div>
+                    </div>
+
+                    <div class="nsv-card-divider"></div>
+
+                    <div class="nsv-info-grid">
+                        <div class="nsv-info-row">
+                            <span class="nsv-info-label">PQ Algorithm</span>
+                            <span class="nsv-info-value">${pqAlgo}</span>
+                        </div>
+                        <div class="nsv-info-row">
+                            <span class="nsv-info-label">Signature</span>
+                            <span class="nsv-info-value">${sigAlgo}</span>
+                        </div>
+                        <div class="nsv-info-row">
+                            <span class="nsv-info-label">Handshake</span>
+                            <span class="nsv-info-value" style="color: ${handshake === 'ESTABLISHED' ? 'var(--color-success)' : 'var(--text-secondary)'}">${handshake}</span>
+                        </div>
+                        <div class="nsv-info-row">
+                            <span class="nsv-info-label">Last Seen</span>
+                            <span class="nsv-info-value">${lastSeenText}</span>
+                        </div>
+                    </div>
+
+                    ${liveStatsHtml}
+
+                    <div class="nsv-card-actions">
+                        <button class="nsv-btn-sm nsv-btn-remove" onclick="nsvConfirmRemove('${safeId}', '${safeName}')">Remove</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ── Add Device Modal ──────────────────────────
+        function openAddDeviceModal() {
+            document.getElementById('nsv-modal-overlay').style.display = 'flex';
+            // Clear previous validation
+            ['nsv-f-name', 'nsv-f-ip', 'nsv-f-port'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('invalid');
+            });
+            ['nsv-e-name', 'nsv-e-ip', 'nsv-e-port', 'nsv-e-type', 'nsv-e-role'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '';
+            });
+            // Focus name field
+            setTimeout(() => {
+                const nameField = document.getElementById('nsv-f-name');
+                if (nameField) nameField.focus();
+            }, 100);
+        }
+
+        function closeAddDeviceModal() {
+            document.getElementById('nsv-modal-overlay').style.display = 'none';
+            // Reset form
+            document.getElementById('nsv-f-name').value = '';
+            document.getElementById('nsv-f-ip').value = '';
+            document.getElementById('nsv-f-port').value = '9999';
+            document.getElementById('nsv-f-type').selectedIndex = 0;
+            document.getElementById('nsv-f-role').selectedIndex = 0;
+        }
+
+        // ── Form Validation ──────────────────────────
+        function nsvValidateForm() {
+            let valid = true;
+            const name = document.getElementById('nsv-f-name').value.trim();
+            const ip = document.getElementById('nsv-f-ip').value.trim();
+            const port = document.getElementById('nsv-f-port').value.trim();
+
+            // Name
+            if (!name) {
+                document.getElementById('nsv-e-name').textContent = 'Device name is required.';
+                document.getElementById('nsv-f-name').classList.add('invalid');
+                valid = false;
+            } else {
+                document.getElementById('nsv-e-name').textContent = '';
+                document.getElementById('nsv-f-name').classList.remove('invalid');
+            }
+
+            // IP
+            const ipRegex = /^(\d{1,3}\.){3}\d{1,3}$/;
+            if (!ip) {
+                document.getElementById('nsv-e-ip').textContent = 'IP address is required.';
+                document.getElementById('nsv-f-ip').classList.add('invalid');
+                valid = false;
+            } else if (!ipRegex.test(ip)) {
+                document.getElementById('nsv-e-ip').textContent = 'Invalid IPv4 format.';
+                document.getElementById('nsv-f-ip').classList.add('invalid');
+                valid = false;
+            } else {
+                // Check each octet 0-255
+                const octets = ip.split('.').map(Number);
+                if (octets.some(o => o < 0 || o > 255)) {
+                    document.getElementById('nsv-e-ip').textContent = 'Each octet must be 0–255.';
+                    document.getElementById('nsv-f-ip').classList.add('invalid');
+                    valid = false;
+                } else {
+                    document.getElementById('nsv-e-ip').textContent = '';
+                    document.getElementById('nsv-f-ip').classList.remove('invalid');
+                }
+            }
+
+            // Port
+            const portNum = parseInt(port, 10);
+            if (!port || isNaN(portNum)) {
+                document.getElementById('nsv-e-port').textContent = 'Port is required.';
+                document.getElementById('nsv-f-port').classList.add('invalid');
+                valid = false;
+            } else if (portNum < 1 || portNum > 65535) {
+                document.getElementById('nsv-e-port').textContent = 'Port must be 1–65535.';
+                document.getElementById('nsv-f-port').classList.add('invalid');
+                valid = false;
+            } else {
+                document.getElementById('nsv-e-port').textContent = '';
+                document.getElementById('nsv-f-port').classList.remove('invalid');
+            }
+
+            return valid;
+        }
+
+        // ── Submit new device (Optimistic UI) ───────────
+        function nsvAddDevice() {
+            if (!nsvValidateForm()) return;
+
+            const payload = {
+                name: document.getElementById('nsv-f-name').value.trim(),
+                ip: document.getElementById('nsv-f-ip').value.trim(),
+                port: parseInt(document.getElementById('nsv-f-port').value.trim(), 10),
+                type: document.getElementById('nsv-f-type').value,
+                role: document.getElementById('nsv-f-role').value
+            };
+
+            // Temporary optimistic entry
+            const tempId = `temp-${Date.now()}`;
+            const optimisticDevice = {
+                id: tempId,
+                name: payload.name,
+                ip: payload.ip,
+                port: payload.port,
+                type: payload.type,
+                role: payload.role,
+                status: 'connecting',
+                handshake_status: 'N/A',
+                pq_algorithm: 'ML-KEM-768',
+                signature_algorithm: 'ML-DSA-44',
+                last_seen: null,
+                live_sent: 0, live_received: 0, live_tampered: 0
+            };
+
+            nsvDevices.push(optimisticDevice);
+            closeAddDeviceModal();
+            nsvRenderDevices();
+
+            fetch(`${API_BASE}/api/devices`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error('Failed to register device');
+                    return res.json();
+                })
+                .then(data => {
+                    showToast('Device Registered', `${payload.name} added to QuMesh swarm.`, 'success');
+                    nsvLoadDevices();
+                })
+                .catch(err => {
+                    // Revert optimistic add
+                    nsvDevices = nsvDevices.filter(d => d.id !== tempId);
+                    nsvRenderDevices();
+                    showToast('Registration Failed', err.message, 'danger');
+                });
+        }
+
+        // ── Remove device confirmation ───────────────
+        function nsvConfirmRemove(id, name) {
+            nsvPendingRemoveId = id;
+            document.getElementById('nsv-confirm-msg').innerHTML =
+                `Remove <strong>${name}</strong> from the registry?<br><span style="font-size:11px;color:var(--text-secondary)">This will not disconnect the actual device.</span>`;
+            document.getElementById('nsv-confirm-overlay').style.display = 'flex';
+        }
+
+        function nsvCloseConfirm() {
+            document.getElementById('nsv-confirm-overlay').style.display = 'none';
+            nsvPendingRemoveId = null;
+        }
+
+        function nsvDoRemove() {
+            if (!nsvPendingRemoveId) return;
+            const id = nsvPendingRemoveId;
+            nsvCloseConfirm();
+
+            // Optimistic DOM removal
+            const backupDevices = [...nsvDevices];
+            nsvDevices = nsvDevices.filter(d => d.id !== id);
+            nsvRenderDevices();
+
+            fetch(`${API_BASE}/api/devices?id=${encodeURIComponent(id)}`, {
+                method: 'DELETE'
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error('Failed to remove device');
+                    return res.json();
+                })
+                .then(() => {
+                    showToast('Device Removed', 'Node removed from registry.', 'info');
+                })
+                .catch(err => {
+                    // Revert on failure
+                    nsvDevices = backupDevices;
+                    nsvRenderDevices();
+                    showToast('Removal Failed', err.message, 'danger');
+                });
+        }
+
+        // ── Keyboard: Escape to close modals ─────────
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                if (document.getElementById('nsv-confirm-overlay').style.display !== 'none') {
+                    nsvCloseConfirm();
+                } else if (document.getElementById('nsv-modal-overlay').style.display !== 'none') {
+                    closeAddDeviceModal();
+                }
+            }
+        });
+
+        // ── Initial NSV load & 5s decoupled polling ──
+        nsvLoadDevices();
+        setInterval(nsvLoadDevices, 5000);
+    </script>
+</body>
+
+</html>

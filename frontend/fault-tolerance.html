@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fault Tolerance — QuMesh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/css/qumesh.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div id="sidebar-container"></div>
+
+        <main class="main-content">
+            <div class="page-container">
+                <div id="header-container"></div>
+
+                <!-- Stats Grid -->
+                <div class="stat-grid mb-24">
+                    <div class="stat-card">
+                        <div class="stat-label">Packets Lost</div>
+                        <div class="stat-value" style="color:var(--color-danger);" id="ft-lost-cnt">0</div>
+                        <div class="stat-sub">Simulated link drops</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Packets Recovered</div>
+                        <div class="stat-value text-gradient" id="ft-erasure-cnt">0</div>
+                        <div class="stat-sub">Restored via XOR FEC</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Recovery Rate</div>
+                        <div class="stat-value" style="color:var(--color-success);" id="ft-rec-rate">100.0%</div>
+                        <div class="stat-sub">Erasure restoration %</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Failed / Timed-out Nodes</div>
+                        <div class="stat-value" style="color:var(--color-warning);" id="ft-failed-nodes">0</div>
+                        <div class="stat-sub">Heartbeat timeout nodes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Recovery Time</div>
+                        <div class="stat-value" id="ft-rec-time">&lt; 0.1 ms</div>
+                        <div class="stat-sub">Instant XOR computation</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Network Reliability</div>
+                        <div class="stat-value text-gradient" id="ft-net-rel">100.0%</div>
+                        <div class="stat-sub">Delivered vs lost ratio</div>
+                    </div>
+                </div>
+
+                <!-- Visual Fault Lifecycle -->
+                <div class="card mb-24">
+                    <div class="card-title">🔄 Fault Lifecycle & Autonomous Recovery Sequence</div>
+                    <div class="card-subtitle">End-to-end detection, packet reconstruction, and link restoration</div>
+                    <div class="flow-steps mt-24" style="display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:center; padding:12px 0;">
+                        <div class="flow-step" style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); padding:16px; border-radius:10px; text-align:center; min-width:140px;">
+                            <div style="font-size:24px;">🟢</div>
+                            <div style="font-size:12px; font-weight:700; margin-top:6px;" class="text-gradient">NORMAL</div>
+                            <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Socket Active</div>
+                        </div>
+                        <div style="color:var(--accent-cyan); font-weight:bold; font-size:18px;">→</div>
+                        <div class="flow-step" style="background:rgba(255,255,255,0.03); border:1px solid rgba(239,68,68,0.3); padding:16px; border-radius:10px; text-align:center; min-width:140px;">
+                            <div style="font-size:24px;">⚠️</div>
+                            <div style="font-size:12px; font-weight:700; margin-top:6px; color:var(--color-danger);">FAILURE</div>
+                            <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Packet Drop / Timeout</div>
+                        </div>
+                        <div style="color:var(--accent-cyan); font-weight:bold; font-size:18px;">→</div>
+                        <div class="flow-step" style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); padding:16px; border-radius:10px; text-align:center; min-width:140px;">
+                            <div style="font-size:24px;">🔍</div>
+                            <div style="font-size:12px; font-weight:700; margin-top:6px;" class="text-gradient">DETECTION</div>
+                            <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Missing SEQ / HB Stale</div>
+                        </div>
+                        <div style="color:var(--accent-cyan); font-weight:bold; font-size:18px;">→</div>
+                        <div class="flow-step" style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); padding:16px; border-radius:10px; text-align:center; min-width:140px;">
+                            <div style="font-size:24px;">⚡</div>
+                            <div style="font-size:12px; font-weight:700; margin-top:6px;" class="text-gradient">RECOVERY</div>
+                            <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">XOR Parity Decoding</div>
+                        </div>
+                        <div style="color:var(--accent-cyan); font-weight:bold; font-size:18px;">→</div>
+                        <div class="flow-step" style="background:rgba(255,255,255,0.03); border:1px solid rgba(34,197,94,0.3); padding:16px; border-radius:10px; text-align:center; min-width:140px;">
+                            <div style="font-size:24px;">✨</div>
+                            <div style="font-size:12px; font-weight:700; margin-top:6px; color:var(--color-success);">RESTORED</div>
+                            <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Zero Payload Loss</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- XOR Parity Explanation & Diagram -->
+                <div class="card mb-24">
+                    <div class="card-title">⚡ XOR Parity Erasure Recovery Mechanism</div>
+                    <div class="card-subtitle">How QuMesh restores lost packets without retransmission delay</div>
+
+                    <div class="flow-steps mt-24">
+                        <div class="flow-step">
+                            <div class="flow-step-icon">📦</div>
+                            <div class="flow-step-title">Packet N Sent</div>
+                        </div>
+                        <div class="flow-arrow">+</div>
+                        <div class="flow-step">
+                            <div class="flow-step-icon">📦</div>
+                            <div class="flow-step-title">Packet N+1 Sent</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">
+                            <div class="flow-step-icon">🔑</div>
+                            <div class="flow-step-title">XOR Parity Frame</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step" style="border-color:var(--color-danger);">
+                            <div class="flow-step-icon">❌</div>
+                            <div class="flow-step-title">Packet N Lost!</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step" style="border-color:var(--color-success);">
+                            <div class="flow-step-icon">✨</div>
+                            <div class="flow-step-title">XOR Recovered</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recovery Strategy Breakdown -->
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">🛡 Forward Error Correction (FEC)</div>
+                        <p class="text-secondary" style="font-size:12px; margin-top:8px; line-height:1.6;">
+                            Every 2 DATA packets generate an XOR parity payload <code>P = Packet_A ⊕ Packet_B</code>. If either packet is dropped by lossy wireless links, the receiver XORs the surviving packet with the parity payload to instantly reconstruct the missing data.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🔄 Monotonic Heartbeat Monitoring</div>
+                        <p class="text-secondary" style="font-size:12px; margin-top:8px; line-height:1.6;">
+                            Each node maintains HMAC-SHA-256 authenticated heartbeats with strictly increasing counters. If heartbeats stop for > 10 seconds, the server logs a timeout and checks if multiple nodes timed out simultaneously to flag a Network Partition.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="/frontend/js/api.js"></script>
+    <script src="/frontend/js/nav.js"></script>
+    <script src="/frontend/js/fault-tolerance.js"></script>
+</body>
+</html>
+
